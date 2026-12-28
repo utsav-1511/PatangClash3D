@@ -1,5 +1,6 @@
 import {batch} from './builders.js';
 import {randomStream} from './sky.js';
+import {bots} from './bots.js';
 import {ANCHOR} from './flight.js';
 export function city(T){
   const random=randomStream(381), pick=a=>a[Math.floor(a.length*random())];
@@ -176,6 +177,17 @@ export function city(T){
     const [u,v,w]=end(k*.92);
     box(u,18.36,w,.11,.68,.15,wood);
     box(u,18.095,w,.25,.11,.74,wood);
+  }
+  // Smaller rooftop reels mark the other seven line origins.
+  for(const {reel:[u,v,w],paint} of bots){
+    const roof=u<0?18:16.1;
+    box(u,(roof+v)/2-.1,w,.13,v-roof-.2,.13,wood);
+    rod([u-.5,v-.19,w],[u+.5,v-.19,w],.05,wood);
+    rod([u-.28,v-.19,w],[u+.28,v-.19,w],.19,paint[0]);
+    for(const k of [-1,1]){
+      const x=u+k*.28;
+      rod([x,v-.19,w],[x+k*.065,v-.19,w],.27,0xffbe44);
+    }
   }
   return mesh();
 }

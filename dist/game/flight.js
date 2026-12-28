@@ -3,7 +3,6 @@ export const STEP = 1 / 60;
 export const ANCHOR = [-5.05, 19.05, -1.2];
 export const LIMITS = { x: [-18,18], y: [21.5,36], z: [-11,3] };
 export const clamp = (x,lo,hi) => Math.max(lo,Math.min(hi,x));
-const ease = (a,b,k) => a + (b-a)*(1-Math.exp(-k*STEP));
 export class Kite {
   constructor() {
     this.state = {x:0,y:24,z:0,vx:0,vy:0,vz:0,trailX:0,trailY:0,bank:0,pitch:0,t:0,wind:12,tension:0};
@@ -19,14 +18,16 @@ export class Kite {
   setPull(active) { this.command.pull=!!active; }
   setSlack(active) { this.command.slack=!!active; }
   get mode() {return this.command.pull?'pull':this.command.slack?'slack':'free';}
-  step() {
+  step(scale=1) {
+    const dt=STEP*scale;
+    const ease=(a,b,k)=>a+(b-a)*(1-Math.exp(-k*dt));
     const p=this.state;
     Object.assign(this.last,p);
     const {dx,dy}=this.command, pull=this.mode==='pull', slack=this.mode==='slack';
     if(slack&&!this.whipping) this.burst=1;
     this.whipping=slack;
-    this.burst*=.92;
-    p.t+=STEP;
+    this.burst*=.92**scale;
+    p.t+=dt;
     p.wind=12+1.6*Math.sin(p.t*.7)+.85*Math.sin(p.t*1.42);
     const speed=(pull?4.6:slack?10+this.burst*6:7.2)*Math.sqrt(p.wind/12);
     const turn=pull?2.6:slack?13:6.4;
@@ -38,7 +39,7 @@ export class Kite {
     p.vz=ease(p.vz,clamp((depth-p.z)*2.3,-7,7),4.2);
     for(const a of ['x','y','z']){
       const v='v'+a, [min,max]=LIMITS[a];
-      const q=p[a]+p[v]*STEP;
+      const q=p[a]+p[v]*dt;
       p[a]=clamp(q,min,max);
       if(p[a]!==q)p[v]=0;
       if(Math.abs(p[v])<.0005)p[v]=0;
