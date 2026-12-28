@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#f59976">
+<title>Patang Clash 3D</title>
+<link rel="stylesheet" href="./game.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<canvas id="arena" tabindex="0" aria-label="Patang Clash 3D. Move the mouse or use WASD or arrow keys to fly. Hold Space or left click to pull, Shift or right click to loosen."></canvas>
+<header>
+<h1 aria-label="Patang Clash 3D">
+<svg class="logo" viewBox="0 0 70 76" aria-hidden="true">
+<path d="M26 50Q28 65 15 61T2 74" stroke="#32203d" stroke-width="4" fill="none"/>
+<path d="M26 50Q28 65 15 61T2 74" stroke="#ffcd35" stroke-width="2" fill="none"/>
+<g transform="rotate(21 34 31)" stroke="#301d39" stroke-linejoin="round">
+<path d="M34 2L65 27 34 62 3 27Z" fill="#ff3e68" stroke-width="6"/>
+<path d="M34 2L65 27 34 62 3 27Z" fill="#ff3e68" stroke="#fff4cd" stroke-width="2"/>
+<path d="M34 2L34 27 4 27Z" fill="#ffe74b" stroke="none"/>
+<path d="M34 27L34 62 64 27Z" fill="#ffb713" stroke="none"/>
+<path d="M34 2V62M3 27Q34 16 65 27" stroke="#fff7d6" stroke-width="2" fill="none"/>
+</g></svg>
+<span class="name">PATANG <b>CLASH</b></span><em>3D</em>
+</h1>
+<div class="readings glass">
+<span title="Wind speed"><svg viewBox="0 0 24 24"><path d="M2 8h10a3 3 0 1 0-3-3M1 12h18a3 3 0 1 0-3-3M4 16h10a3 3 0 1 1-3 3"/></svg><strong id="wind">12</strong> km/h</span>
+<i></i>
+<span title="Altitude above ground"><svg viewBox="0 0 24 24"><path d="M12 18V3M6 9l6-6 6 6M4 21h16"/></svg><strong id="alt">24</strong> m</span>
+</div>
+</header>
+<footer>
+<div class="controls glass">
+<div class="steer"><div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><span class="desktop">Steer</span><span class="touch">Drag to steer</span></div>
+<i></i>
+<button id="pull" aria-label="Hold for Kheench" title="Hold Space or left click" aria-pressed="false"><kbd>Space</kbd><span>Kheench</span></button>
+<i></i>
+<button id="slack" aria-label="Hold for Dheel" title="Hold Shift or right click" aria-pressed="false"><kbd>Shift</kbd><span>Dheel</span></button>
+</div>
+<button id="full" class="glass" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+</footer>
+<p id="error" hidden role="alert"></p>
+<script type="module" src="./game/start.js"></script>
+</body>
+</html>
