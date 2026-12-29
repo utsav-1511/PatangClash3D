@@ -31,13 +31,13 @@ Each of the eight slots owns a separate terrace, flyer, wind flag and wooden cha
 
 Ustad Noor, Chacha Kheench, Vikram, Meera Drift, Ananya, Raju Bait, Kabir and Zoya each have a distinct outfit. Your terrace determines your flyer. Your nickname still appears on the leaderboard. A comic bubble tracks the speaker when they are in view, and a caption in the lower left repeats the line in both camera modes.
 
-## Sound
+Flyers react to Pench locks, wins and losses through text alone. Captions appear at least four seconds apart and give priority to your duels. They remain visible when you mute the game.
 
-Flyers react to Pench locks, wins and losses in Hindi and Hinglish. The browser prefers a Hindi voice, then Indian English. Each flyer has a separate pitch and speaking rate. Speech starts at least four seconds apart and the most relevant recent reaction takes priority. The sound button stops speech immediately. Captions remain available while muted or when speech synthesis is unavailable.
+## Sound
 
 Click, tap or use the keyboard to unlock sound. Use the speaker button in the upper right to mute or unmute. Wind follows your speed and gusts. Dheel spins the reel, Pench raises the pitch of the string buzz, and cuts trigger a snap, bells and drum hits. The last five seconds beep before a short fanfare.
 
-`game/audio.js` reads the existing game state. `game/synth.js` generates the game effects locally with Web Audio oscillators, filters and noise. Dialogue uses the browser’s Web Speech API. The game loads no audio files.
+`game/audio.js` reads the existing game state. `game/synth.js` generates the game effects locally with Web Audio oscillators, filters and noise. The game loads no audio files.
 
 ## Pench Clash
 
