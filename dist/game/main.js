@@ -1,3 +1,4 @@
+import {dialogue} from './dialogue.js';
 import {grip} from './terraces.js';
 import {flyer} from './flyers.js';
 import {shoulderCamera,lens,target,presentation} from './shoulder.js';
@@ -52,7 +53,7 @@ export function run(T){
   window.addEventListener('resize',()=>{resized=true});
   function cut(event){
     celebrated[event.win.id]=game.tick;
-    if(playing)ui.cut(event,game.tick);
+    if(playing){ui.cut(event,game.tick);talk.cut(event,game.player)}
     fx.cut(event,game.tick);
   }
   const lobby=match(T,false,cut);
@@ -71,6 +72,7 @@ export function run(T){
     people.add(actor.mesh);
     return actor;
   });
+  const talk=dialogue(T,camera,cast);
   const {draw,resize}=makeRenderer(T,canvas,city(T),fleet,camera,people);
   let selected=0;
   function select(index){
@@ -87,7 +89,7 @@ export function run(T){
   function reset(live){
     playing=live;finished=false;shoulder.reset();celebrated.fill(-Infinity);
     for(const child of fleet.children)child.visible=false;
-    select(selected);controls.enable(live);fx.reset();
+    select(selected);controls.enable(live);fx.reset();talk.reset();
     clock.remainder=0;last=performance.now();
     if(live)ui.update(game);
   }
@@ -147,8 +149,8 @@ export function run(T){
     if(playing){
       ui.update(game);
       if(game.round.elapsed===ROUND){
-        finished=true;playing=false;controls.enable(false);fx.reset();ui.finish(game);
-      }
+        finished=true;playing=false;controls.enable(false);fx.reset();talk.reset();ui.finish(game);
+      }else talk.draw(game);
     }
   }
   function localFrame(elapsed){

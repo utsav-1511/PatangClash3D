@@ -1,3 +1,4 @@
+import {characters} from './characters.js';
 import {batch} from './builders.js';
 import {terraces,grip} from './terraces.js';
 import {clamp} from './flight.js';
@@ -42,37 +43,80 @@ function rig(T){
 }
 
 export function flyer(T,id){
-  const roof=terraces[id],{cloth,trim,footX,footZ,y}=roof;
+  const roof=terraces[id],{footX,footZ,y}=roof;
   const {parts,bone,finish}=rig(T),{box,rod,cyl,tri,part}=parts;
   const skin=[0xbe6943,0x995039,0xd38457,0xb76640,0xa95839,0xca7248,0x86442f,0xc4764c][id];
-  const pants=id%2?0x333351:cream;
+  const {cloth,trim,pants,name}=characters[id];
+  const [noor,chacha,vikram,meera,ananya,raju,kabir,zoya]=characters.map((_,i)=>id===i);
   const sphere=new T.SphereGeometry(1,9,6);
   const ball=(x,y,z,w,h,d,color)=>part(sphere,x,y,z,w,h,d,color);
+  const dark=0x191730,ice=0x40f6ee,white=0xfff5dc;
+  const kurta=noor||chacha,sport=vikram||meera||zoya,coat=kabir||ananya;
+  const sleeve=noor?white:cloth;
   const torso=bone(()=>{
-    // Tapered kurta, embroidered waistcoat and a bandhani scarf.
-    cyl(0,-.19,0,.226,.32,cloth,.188,10);
-    cyl(0,-.157,0,.226,.02,gold,.224,10);
-    cyl(0,.08,0,.19,.39,cloth,.233,10);
-    cyl(0,.44,0,.23,.09,cloth,.124,10);
+    const girth=coat ? .256:.227;
+    if(kurta){
+      cyl(0,-.246,0,.247,.36,sleeve,.19);
+      cyl(0,-.221,0,.248,.021,gold,.244);
+    }else if(raju){
+      cyl(0,-.31,0,.179,.38,pants,.239);
+      for(const k of [-1,1])rod([0,-.29,.18],[.15*k,.006,.169],.022,trim);
+    }else cyl(0,-.108,0,.211,.22,cloth,.195);
+    cyl(0,.035,0,.2,.405,cloth,girth);
+    cyl(0,.44,0,girth,.09,cloth,.124);
     cyl(0,.49,0,.091,.17,skin);
-    cyl(0,.495,0,.15,.086,trim,.134);
-    cyl(0,.52,0,.154,.014,gold);
-    for(const k of [-1,1]){
-      rod([0,.5,.15],[k*.172,.31,.144],.039,trim);
-      rod([k*.16,.315,.143],[k*.08,.12,.172],.032,trim);
-      box(k*.085,.366,-.196,.115,.23,.047,trim);
+    cyl(0,.495,0,.15,.066,trim,.134);
+    cyl(0,.028,0,.214,raju ? .085:.037,trim,.215);
+    if(noor){
+      cyl(0,.55,0,.137,.016,gold);
+      for(let j=0;j<5;j++)ball(0,.425-j*.078,-.228+.005*j,.015,.015,.014,gold);
+      // Gold kite motif on the back of the waistcoat.
+      for(const k of [-1,1]){
+        rod([0,.421,.229],[k*.101,.311,.204],.013,gold);
+        rod([0,.157,.211],[k*.101,.311,.204],.013,gold);
+      }
+      ball(0,.303,.219,.041,.053,.013,cream);
+    }else if(chacha){
+      for(let j=0;j<12;j++){
+        const a=j*PI/6,s=sin(a),c=cos(a);
+        rod([s*.2,.036,c*.2],[s*.226,.44,c*.226],.011,0xc06125,.011,4);
+        rod([s*.246,-.24,c*.246],[s*.201,.04,c*.201],.011,0xc06125,.011,4);
+      }
+      cyl(0,.448,0,.216,.081,trim,.168);
+      for(const k of [-1,1])box(k*.086,.332,-.194,.085,.27,.042,trim);
+    }else if(sport){
+      for(const k of [-1,1]){
+        rod([0,.333,.224],[k*.194,.433,.124],.028,trim);
+        rod([0,.328,-.224],[k*.194,.433,-.124],.027,trim);
+      }
+      if(meera){
+        box(0,.285,.219,.142,.034,.013,trim);
+        rod([.055,.284,.22],[-.034,.11,.211],.024,trim,.024,5);
+      }else if(vikram){
+        for(const k of [-1,1])rod([0,.167,.212],[k*.15,.27,.16],.026,white);
+      }else{
+        for(let i=0;i<5;i++){
+          const a=i*2*PI/5;
+          rod([0,.209,.22],[sin(a)*.111,.209+cos(a)*.111,.22],.039,white,.003,4);
+        }
+      }
+    }else if(ananya){
+      ball(0,.419,.15,.237,.148,.14,trim);
+      ball(0,.433,.167,.198,.131,.144,cloth);
+      for(const k of [-1,1])rod([k*.067,.495,-.2],[k*.06,.281,-.24],.01,ice);
+    }else if(kabir){
+      for(const k of [-1,1]){
+        rod([0,.235,-.238],[k*.172,.473,-.16],.019,gold);
+        rod([0,.325,.247],[k*.186,.447,.177],.04,trim);
+        rod([0,.205,.234],[k*.166,.305,.168],.02,gold);
+      }
+      ball(0,.215,-.239,.047,.053,.019,gold);
     }
-    // Woven diamond on the back.
-    for(const k of [-1,1]){
-      rod([0,.39,.221],[k*.083,.292,.21],.011,gold);
-      rod([0,.195,.205],[k*.083,.292,.21],.011,gold);
-    }
-    ball(0,.293,.223,.031,.037,.012,cream);
-    for(let j=0;j<4;j++)ball(0,.42-j*.078,-.219,.014,.014,.013,gold);
   });
   const scarf=bone(()=>{
+    if(!kurta&&!raju)return;
     box(0,-.22,0,.116,.47,.028,trim);
-    for(const a of [.06,.33,.37,.445])box(0,-a,0,.119,.016,.033,gold);
+    for(const a of [.06,.33,.37,.445])box(0,-a,0,.119,.016,.033,chacha?cream:gold);
     for(let j=-2;j<=2;j++)box(j*.024,-.472,0,.012,.052,.018,trim);
   });
   const head=bone(()=>{
@@ -86,18 +130,81 @@ export function flyer(T,id){
       box(k*.077,.203,-.161,.071,.014,.017,hair);
     }
     rod([-.042,.053,-.18],[.042,.053,-.18],.008,0x68252a);
-    ball(0,.284,.015,.216,.157,.207,hair);
-    ball(0,.202,.103,.188,.165,.114,hair);
-    for(let i=-2;i<=2;i++)ball(.072*i,.305+.018*cos(i),-.117,.079,.097,.081,hair);
-    if([3,4,7].includes(id)){
-      ball(0,.26,.24,.121,.126,.124,hair);
-      cyl(0,.105,.238,.066,.117,trim,.083);
-      ball(0,.03,.25,.073,.148,.071,hair);
+    if(noor||chacha){
+      const grey=noor?0x65545f:hair;
+      for(const k of [-1,1]){
+        rod([0,.077,-.2],[k*.084,.056,-.183],.022,grey,.017);
+        rod([k*.084,.056,-.183],[k*.119,.085,-.163],.017,grey,.003);
+      }
+    }
+    if(vikram||kabir){
+      ball(0,.012,-.111,.129,.076,.087,hair);
+      for(const k of [-1,1])rod([k*.16,.126,-.067],[k*.081,.012,-.125],.025,hair,.052);
+    }
+    if(noor||raju||kabir||zoya){
+      const rim=noor?gold:zoya?ice:dark;
+      box(0,.159,-.211,.064,.016,.014,rim);
+      const round=raju||zoya;
+      const hoop=round?new T.TorusGeometry(.058,.012,4,12):null;
+      for(const k of [-1,1]){
+        const x=k*.077;
+        rod([x*1.75,.157,-.204],[k*.192,.172,.023],.01,rim);
+        if(round)part(hoop,x,.155,-.207,1,1,1,rim);
+        if(noor){
+          for(const j of [-1,1]){
+            box(x,.154+j*.042,-.208,.117,.011,.011,gold);
+            box(x+j*.058,.154,-.208,.01,.093,.011,gold);
+          }
+        }
+        if(kabir||zoya){
+          ball(x,.155,-.209,.069,.051,.015,0x161639);
+          rod([x-.021,.142,-.223],[x+.01,.18,-.223],.006,zoya?ice:gold);
+        }
+      }
+    }
+    ball(0,.202,.103,.188,.165,.114,chacha?0x6b5351:hair);
+    if(noor){
+      ball(0,.311,0,.239,.188,.224,0x005467);
+      cyl(0,.227,0,.223,.064,cloth,.236,16);
+      cyl(0,.286,0,.238,.017,gold,.238,16);
+      for(const k of [-1,1]){
+        rod([0,.23,.215],[k*.184,.367,.102],.047,cloth);
+        rod([0,.228,-.215],[k*.184,.367,-.102],.047,cloth);
+      }
+      ball(0,.275,-.242,.042,.054,.02,gold);
+    }else if(chacha){
+      for(const k of [-1,1])ball(k*.168,.237,.013,.04,.087,.137,0x6b5351);
+      for(let j=-1;j<=1;j++)ball(.061*j,.347,.034,.061,.069,.12,hair);
+    }else if(vikram){
+      ball(0,.282,0,.216,.157,.211,trim);
+      ball(0,.255,-.203,.206,.028,.154,trim);
+      cyl(0,.245,0,.214,.024,white,.217,16);
+      ball(0,.434,0,.034,.023,.034,white);
     }else{
-      cyl(0,.25,0,.214,.068,trim,.22,16);
-      cyl(0,.283,0,.221,.013,gold,.221,16);
-      ball(-.123,.27,.17,.059,.05,.049,trim);
-      for(const k of [1,-1])rod([-.122,.27,.18],[-.14+k*.075,.13,.265],.039,trim,.016);
+      ball(0,.284,.015,.216,.157,.207,hair);
+      if(raju){
+        for(let j=0;j<10;j++)ball(.165*sin(j*PI/5),.318+.022*sin(j*4),.165*cos(j*PI/5),.094,.113,.092,hair);
+      }else if(ananya){
+        for(let j=-2;j<=2;j++)rod([.067*j,.345,0],[.097*j,.534-.021*Math.abs(j),.081],.074,hair,.003,6);
+        for(const k of [-1,1]){
+          rod([k*.216,.148,0],[k*.179,.366,0],.03,ice);
+          rod([k*.179,.366,0],[0,.458,0],.03,ice);
+          rod([k*.167,.139,0],[k*.244,.139,0],.108,dark);
+          rod([k*.243,.139,0],[k*.262,.139,0],.079,ice);
+        }
+      }else if(kabir){
+        ball(-.058,.362,-.063,.194,.113,.161,hair);
+        cyl(0,.227,0,.211,.029,0x754061,.213,16);
+      }else if(meera){
+        cyl(0,.25,0,.214,.056,trim,.219,16);
+        ball(0,.254,-.2,.218,.022,.152,cloth);
+        ball(0,.302,.216,.096,.102,.092,cloth);
+        ball(0,.197,.287,.108,.195,.093,hair);
+      }else if(zoya){
+        for(let i=0;i<6;i++)ball(.126+.022*sin(i*4),.297-i*.083,.179+i*.014,.082-i*.005,.086,.073,hair);
+        cyl(.146,-.151,.249,.065,.038,ice);
+        cyl(0,.254,0,.215,.035,trim,.22,16);
+      }
     }
   });
   const sides=[-1,1].map(k=>({
@@ -110,16 +217,22 @@ export function flyer(T,id){
       box(0,.122,-.104,.136,.025,.05,gold);
     }),
     upper:bone(()=>{
-      cyl(0,0,0,.101,1,cloth,.071,9);
-      ball(0,.05,0,.102,.27,.102,cloth);
-      cyl(0,.71,0,.087,.13,trim,.084,9);
-      cyl(0,.81,0,.086,.05,gold,.085,9);
+      const r=coat ? .124:.102;
+      ball(0,.05,0,r,.27,r,raju?skin:sleeve);
+      cyl(0,0,0,.093,1,skin,.067,9);
+      if(raju)return;
+      const length=sport ? .54:1;
+      cyl(0,0,0,r,length,sleeve,r*.78,9);
+      cyl(0,length-.12,0,r*.87,.12,trim,r*.82,9);
+      if(coat||chacha)cyl(0,.63,0,r*.91,.068,cream,r*.9,9);
     }),
     lower:bone(()=>{
       cyl(0,0,0,.07,1,skin,.044,9);
-      cyl(0,0,0,.081,.31,cloth,.079,9);
-      cyl(0,.28,0,.082,.088,trim,.082,9);
-      cyl(0,.8,0,.056,.052,gold);
+      if(coat||kurta){
+        cyl(0,0,0,.084,coat ? .78:.32,sleeve,.071,9);
+        cyl(0,coat ? .69:.28,0,.076,.106,trim,.072,9);
+      }
+      if(k>0||kurta)cyl(0,.81,0,.059,zoya ? .124:.056,zoya?ice:gold);
     }),
     hand:bone(()=>{
       ball(0,0,0,.069,.076,.082,skin);
@@ -157,6 +270,7 @@ export function flyer(T,id){
     tri(a,b,d,c);tri(b,e,d,c);tri(a,d,b,c);tri(b,d,e,c);
   }));
   const {mesh,update}=finish(),V=T.Vector3;
+  mesh.name=name;
   mesh.geometry.boundingSphere=new T.Sphere(new V(footX,y+1.32,footZ),4.9);
   const root=new T.Matrix4(),up=new V(0,1,0),q=new T.Quaternion(),rot=new T.Euler();
   const flagNormal=new V(),axis=new V(),scale=new V(),a=new V(),b=new V(),elbow=new V(),hand=new V();
@@ -182,11 +296,11 @@ export function flyer(T,id){
     const {angle,elevation,steer,pull,tug,slack}=arm;
     const tying=remaining>0,loss=tying?smooth((remaining-1.28)*1.7):0;
     const toss=tying?smooth((1.05-remaining)*4)*(1-smooth((.78-remaining)*3)):0;
-    const jump=.24*sin(PI*win),lean=steer*.68+clamp(s.trailX*.012,-.085,.085);
+    const jump=.24*sin(PI*win),lean=(raju ? .064:0)+steer*(meera ? .49:.68)+clamp(s.trailX*.012,-.085,.085);
     root.makeRotationY(-angle).setPosition(footX,y+jump,footZ);
     const hip=.92-.115*pull-.036*tug-.12*loss+.013*sin(t*3+id);
     place(torso,lean*.48,hip,0,-.24*loss+.1*pull,-lean);
-    place(scarf,-.105+lean,hip+.456,.17,-.26-.12*sin(6*t),.24+.2*sin(t*5));
+    place(scarf,-.122+lean,hip+(raju ? .09:.456),.19,-.26-.12*sin(6*t),.24+.2*sin(t*5));
     place(head,lean,hip+.562,-.11*loss,tying?-.38*loss+.36*toss:clamp(elevation*.74,.02,.99),-lean*.65);
     crown.set(0,.18,0).applyMatrix4(head);waist.set(0,.14,0).applyMatrix4(torso);
     for(const side of sides){

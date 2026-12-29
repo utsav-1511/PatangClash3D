@@ -313,3 +313,47 @@ body[data-screen=play]:has(#room[hidden]) #notice{
 @media(max-width:790px){
  body[data-screen=play]:has(#room[hidden]) #notice{top:calc(max(var(--gap),env(safe-area-inset-top)) + 56px);font-size:12px}
 }
+
+/* Projected speech and the fixed caption never intercept steering gestures. */
+#bubble,#dialogue{position:absolute;pointer-events:none;line-height:1.18}
+#bubble{
+  top:0;left:0;width:var(--bubble-width);padding:8px 12px 10px;background:#fffaf0;color:var(--ink);
+  border:2px solid var(--ink);border-radius:19px;box-shadow:0 4px 0 var(--ink);
+  font-size:15px;text-align:center;text-wrap:balance;will-change:transform
+}
+#bubble::after{
+  content:"";position:absolute;bottom:-10px;left:clamp(14px,calc(50% + var(--tail)),100% - 14px);
+  width:15px;height:15px;background:inherit;border:solid var(--ink);border-width:0 2px 2px 0;
+  transform:translateX(-50%) rotate(45deg);box-shadow:3px 3px 0 var(--ink)
+}
+#bubble b,#dialogue b{font:italic 900 15px/1.13 var(--title);letter-spacing:.045em;text-transform:uppercase}
+#bubble b{display:table;padding:2px 9px;margin:-17px auto 5px;background:var(--accent);border:2px solid var(--ink);border-radius:8px;transform:rotate(-2deg)}
+#dialogue{
+  --lift:0px;left:max(var(--gap),env(safe-area-inset-left));bottom:calc(max(var(--gap),env(safe-area-inset-bottom)) + var(--lift));
+  display:flex;align-items:center;gap:11px;width:max-content;max-width:min(336px,44vw - 116px);
+  padding:10px 15px 11px 12px;background:#211635ed;color:#fff8ec;border:1px solid #ffffff38;
+  border-left:4px solid var(--accent);border-radius:14px;box-shadow:0 4px 14px #24142c30;font-size:15px
+}
+#dialogue b{display:block;margin-bottom:3px;color:var(--accent)}
+#dialogue svg{color:var(--accent)}
+.tactile #dialogue{--lift:calc(clamp(96px,19vmin,134px) + 12px)}
+@media(max-width:760px){
+ #dialogue{--lift:90px;max-width:min(42vw,270px);font-size:13px;padding:8px 10px}
+ #dialogue svg{display:none}
+}
+@media(max-width:599px),(max-height:499px){
+ #bubble{font-size:13px;padding:7px 8px 8px}
+ #bubble b,#dialogue b{font-size:13px}
+ #dialogue{padding:7px 10px;gap:7px;font-size:13px}
+}
+@media(max-width:560px) and (orientation:portrait){
+ #dialogue{max-width:calc(100vw - 2 * var(--gap));font-size:14px}
+ #dialogue svg{display:block}
+ .tactile #dialogue{--lift:181px}
+ .tactile:has(#dialogue:not([hidden])) #respawn{bottom:calc(262px + var(--gap))}
+ .tactile:has(#boost:not([hidden])) #dialogue{--lift:203px}
+}
+@media(max-height:499px) and (orientation:landscape){
+ #dialogue{max-width:min(32vw,50vw - 106px)}
+ #dialogue svg{display:none}
+}

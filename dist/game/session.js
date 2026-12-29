@@ -1,3 +1,4 @@
+import {characters} from './characters.js';
 import {match} from './match.js';
 import {bots} from './bots.js';
 import {ROUND} from './round.js';
@@ -17,7 +18,7 @@ export function session(T,room,callbacks){
     const owner=person?.id;
     if(!owner||slot.handoff){
       const bot=bots[(slot.id||1)-1];
-      slot.name=bot.name;slot.style=bot.style;slot.paint=bot.paint;
+      slot.name=characters[slot.id].name;slot.style=bot.style;slot.paint=bot.paint;
     }else slot.name=person.nickname;
     slot.design=person?.kiteDesign;
     slot.bot=!owner||!!slot.handoff;slot.local=owner===local;
@@ -28,14 +29,14 @@ export function session(T,room,callbacks){
       slot.controller=owner&&!slot.local?new RemoteNetworkController():null;
     }
   }
-  // If the original host leaves, move a displaced bot to its empty roof.
+  // If the original host leaves, reuse the displaced bot’s tactics and kite on roof zero.
   function fillFirstRoof(){
     const first=game.slots[0];
     if(!first.bot)return;
     const displaced=game.slots.find(s=>s.id&&s.owner);
     if(!displaced)return;
-    const {name,style,paint}=bots[displaced.id-1];
-    Object.assign(first,{name,style,paint});
+    const {style,paint}=bots[displaced.id-1];
+    Object.assign(first,{style,paint});
   }
   function fresh(){
     const m=match(T,true,event=>{

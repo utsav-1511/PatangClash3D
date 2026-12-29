@@ -1,15 +1,16 @@
+import {characters} from './characters.js';
 import {clamp} from './flight.js';
 
 // Home positions and line guides on the seven rival terraces.
 export const bots=[
-  {name:'Chacha Kheench',style:'cutter',home:[6,26],reel:[9.8,17,-1],paint:[0xff5823,0x812042]},
-  {name:'Vikram',style:'cutter',home:[-12,28],reel:[-14,19,-2.7],paint:[0x2656ff,0x12dfef]},
-  {name:'Meera Drift',style:'glider',home:[-5,29],reel:[-11,19,-4.6],paint:[0x00bd92,0x174b65]},
-  {name:'Ananya',style:'glider',home:[12,31],reel:[16,17,-5.5],paint:[0xb247fa,0xff8bcb]},
-  {name:'Raju Bait',style:'bait',home:[-6,24],reel:[-8.8,19,2.7],paint:[0xffcb1f,0xdd3939]},
-  {name:'Kabir',style:'bait',home:[10,23],reel:[14.3,17,.2],paint:[0x63cf20,0x005571]},
-  {name:'Zoya',style:'bait',home:[3,30],reel:[6.8,17,-5.7],paint:[0xff3b9a,0x631bb7]}
-];
+  {style:'cutter',home:[6,26],reel:[9.8,17,-1],paint:[0xff5823,0x812042]},
+  {style:'cutter',home:[-12,28],reel:[-14,19,-2.7],paint:[0x2656ff,0x12dfef]},
+  {style:'glider',home:[-5,29],reel:[-11,19,-4.6],paint:[0x00bd92,0x174b65]},
+  {style:'glider',home:[12,31],reel:[16,17,-5.5],paint:[0xb247fa,0xff8bcb]},
+  {style:'bait',home:[-6,24],reel:[-8.8,19,2.7],paint:[0xffcb1f,0xdd3939]},
+  {style:'bait',home:[10,23],reel:[14.3,17,.2],paint:[0x63cf20,0x005571]},
+  {style:'bait',home:[3,30],reel:[6.8,17,-5.7],paint:[0xff3b9a,0x631bb7]}
+].map((bot,i)=>({...bot,name:characters[i+1].name}));
 
 // Cover more than the entire original sky diagonal (~39 m). Rotate a
 // long-range pursuit between the cutters so an edge player still sees action.

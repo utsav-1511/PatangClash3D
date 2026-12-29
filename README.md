@@ -29,11 +29,15 @@ Rooms use public Broadcast and Presence channels. Anyone who knows a four-letter
 
 Each of the eight slots owns a separate terrace, flyer, wind flag and wooden charkhi. Watch the line run from the reel through both hands to the kite. Kheench tightens the manja as the flyer pulls hand over hand. Dheel pays out line and allows it to sag. After a cut, the winner jumps and the losing flyer ties and tosses a new kite during the existing three-second recovery.
 
+Ustad Noor, Chacha Kheench, Vikram, Meera Drift, Ananya, Raju Bait, Kabir and Zoya each have a distinct outfit. Your terrace determines your flyer. Your nickname still appears on the leaderboard. A comic bubble tracks the speaker when they are in view, and a caption in the lower left repeats the line in both camera modes.
+
 ## Sound
+
+Flyers react to Pench locks, wins and losses in Hindi and Hinglish. The browser prefers a Hindi voice, then Indian English. Each flyer has a separate pitch and speaking rate. Speech starts at least four seconds apart and the most relevant recent reaction takes priority. The sound button stops speech immediately. Captions remain available while muted or when speech synthesis is unavailable.
 
 Click, tap or use the keyboard to unlock sound. Use the speaker button in the upper right to mute or unmute. Wind follows your speed and gusts. Dheel spins the reel, Pench raises the pitch of the string buzz, and cuts trigger a snap, bells and drum hits. The last five seconds beep before a short fanfare.
 
-`game/audio.js` reads the existing game state. `game/synth.js` generates every sound locally with Web Audio oscillators, filters and noise. There are no audio downloads.
+`game/audio.js` reads the existing game state. `game/synth.js` generates the game effects locally with Web Audio oscillators, filters and noise. Dialogue uses the browser’s Web Speech API. The game loads no audio files.
 
 ## Pench Clash
 
@@ -59,6 +63,7 @@ The playable sky spans 64.8 m horizontally and 26.1 m vertically. Follow the cya
 - `game/bots.js` sends the same steering, pull and slack commands as the player. `game/combat.js` checks six spans per string in 3D within 0.78 m, tracks locks and scores, and handles cut flight and respawns.
 - `game/effects.js` draws strings, sparks, confetti and combat readouts. A player cut slows the scene for 0.35 seconds. Bot duels slow only the two participants so distant fights leave player controls responsive.
 - `game/input.js` maps browser events to those three methods. `game/main.js` coordinates the clock, camera and live readouts.
+- `game/characters.js` defines costumes and dialogue for all eight slots. `game/dialogue.js` tracks reactions locally from the existing lock and cut events. It sends no extra packets.
 - `game/terraces.js` supplies the eight rooftop footprints and moving grip coordinates shared by the simulation and visuals. `game/flyers.js` batches the moving body, charkhi and flag into one mesh per rooftop. `game/shoulder.js` handles the over-the-shoulder camera and respawn presentation.
 - `game/builders.js`, `city.js`, `sky.js` and `patang.js` generate the environment, sail and rigging. The tether projects seven world-space points onto a transparent canvas so its six spans keep a consistent width.
 - `game/landmarks.js` adds the clock tower, reservoir and instanced skyline. `game/atmosphere.js` projects the rings, lanterns, birds, streaks and boundary wisps. `game/patterns.js` shares four canvas prints across the fleet.
