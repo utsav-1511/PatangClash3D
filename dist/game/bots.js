@@ -1,6 +1,6 @@
 import {clamp} from './flight.js';
 
-// Home positions and reel locations on the two foreground terraces.
+// Home positions and line guides on the seven rival terraces.
 export const bots=[
   {name:'Chacha Kheench',style:'cutter',home:[6,26],reel:[9.8,17,-1],paint:[0xff5823,0x812042]},
   {name:'Vikram',style:'cutter',home:[-12,28],reel:[-14,19,-2.7],paint:[0x2656ff,0x12dfef]},

@@ -172,5 +172,5 @@ export function session(T,room,callbacks){
   }
   fresh();room.onMessage=message;room.onChange=presence;room.onDrop=drop;
   presence();
-  return {get game(){return game},get online(){return !offline},frame,replay,close:room.close};
+  return {get game(){return game},get replica(){return !authority()},get online(){return !offline},frame,replay,close:room.close};
 }

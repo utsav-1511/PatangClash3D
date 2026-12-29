@@ -1,8 +1,7 @@
 import {landmarks} from './landmarks.js';
 import {batch} from './builders.js';
 import {randomStream} from './sky.js';
-import {bots} from './bots.js';
-import {ANCHOR} from './flight.js';
+import {terraces} from './terraces.js';
 export function city(T){
   const random=randomStream(381), pick=a=>a[Math.floor(a.length*random())];
   const plaster=[0xd56b46,0xffb048,0xffe4bf,0x83c6db,0x69b7cd,0xffce81,0xffefda,0xf28e69,0xf7b994];
@@ -169,52 +168,82 @@ export function city(T){
   palace(54,20,-85,1.12);
   tower(21,23,-60,1.56);
   tower(-7,23,-108,1.7);
+  // Leave alleys between the eight launch buildings and the existing city.
   for(const k of [-1,1]){
-    for(let j=0;j<4;j++)home(k*(18.4+11.6*j),11+random()*5,-8.8,10.3,10,pick(plaster),true);
-  }
-  home(-6.9,12,-10.7,9.6,8.2,0x56b6cf,true);
-  home(4.4,9.7,-10.4,9.3,8.3,0xffb350,true);
-  terrace(11.6,16.1,-3.5,10.8,9.2,0xf47c51);
-  tank(10.65,16.1,-5.8,1.32);
-  pot(7,16.1,-3.5,1.5);
-  tree(5,11,-4,1.55);
-  // Launch roof with a tiled surface, a wooden firki and a line guide.
-  terrace(-9.1,18,0,11.4,11.5,0xe6874b,.55);
-  for(let j=0;j<10;j++){
-    box(-9.1,18.038,-5+j*1.12,11,.008,.017,0xc97957);
-    box(-14.3+j*1.12,18.038,0,.017,.008,11,0xc97957);
-  }
-  pot(-7.7,18,-4.55,1.53);pot(-8.6,18,-4.3,1.2);
-  cyl(-9.2,18,-4.95,.05,4.4,wood);
-  garland([-9.2,22.36,-4.95],[-17.5,20.6,2],.92,13);
-  cyl(7.2,16.1,-6.95,.05,4.8,wood);
-  garland([7.2,20.85,-6.95],[13.2,21.8,2],1.6,17);
-  garland([-17,17,-9],[-2.1,14.8,-10],1.45,16,false);
-  garland([-17,17.1,-9],[-2.1,14.85,-10],2,16,false);
-  const [x,y,z]=ANCHOR;
-  const end=t=>[x+t*.92,y-.33,z-t*.39];
-  rod(end(-1.38),end(1.38),.074,wood);
-  rod(end(-.6),end(.6),.33,0xe3235c,.33,24);
-  for(let i=0;i<22;i++)rod(end(-.56+i*.052),end(-.535+i*.052),.336,i%5===1?0xffc739:0xff5272,.336,24);
-  for(const k of [-1,1]){
-    rod(end(k*.55),end(k*.68),.53,0xa63f22,.53,24);
-    rod(end(k*.68),end(k*.72),.49,0xffae35,.49,24);
-    rod(end(k*.715),end(k*.81),.16,wood);
-    rod(end(k*1.08),end(k*1.39),.125,0xe08b40);
-    const [u,v,w]=end(k*.92);
-    box(u,18.36,w,.11,.68,.15,wood);
-    box(u,18.095,w,.25,.11,.74,wood);
-  }
-  // Smaller rooftop reels mark the other seven line origins.
-  for(const {reel:[u,v,w],paint} of bots){
-    const roof=u<0?18:16.1;
-    box(u,(roof+v)/2-.1,w,.13,v-roof-.2,.13,wood);
-    rod([u-.5,v-.19,w],[u+.5,v-.19,w],.05,wood);
-    rod([u-.28,v-.19,w],[u+.28,v-.19,w],.19,paint[0]);
-    for(const k of [-1,1]){
-      const x=u+k*.28;
-      rod([x,v-.19,w],[x+k*.065,v-.19,w],.27,0xffbe44);
+    for(let j=0;j<4;j++)home(k*(25.2+11.6*j),11+random()*5,-9.4,10.3,10,pick(plaster),true);
+    for(let j=0;j<4;j++)home(k*(25.2+11.6*j),9+random()*7,3.2,10.3,10,pick(plaster),j<2);
+    // Detailed side elevations facing the east and west launch terraces.
+    for(let j=0;j<4;j++){
+      const x=k*(26+11.6*j),z=14.2,h=[17,22,14,21][j];
+      terrace(x,h,z,10,9,pick(plaster));
+      const front=x-5*k;
+      for(let floor=h-2;floor>h-9;floor-=3.2){
+        for(const dz of [-2.9,0,2.9]){
+          box(front,floor,z+dz,.12,2,1.41,cream);
+          box(front-k*.1,floor,z+dz,.12,1.79,1.2,0x374864);
+          box(front-k*.18,floor,z+dz,.08,1.85,.095,wood);
+          box(front-k*.3,floor+1,z+dz,.89,.15,1.86,cream);
+        }
+        box(front-k*.4,floor-1.08,z,1.1,.18,8.4,cream);
+        box(front-k*.9,floor-.28,z,.06,.06,8.4,iron);
+        for(let a=-4;a<=4;a+=.5)box(front-k*.9,floor-.67,z+a,.05,.85,.06,iron);
+      }
+      if(j%2)tank(x,h,z,.94);else antenna(x,h,z);
     }
+    tower(k*62,25,6,2.08);
+    tower(k*72,20,-19,1.56);
+  }
+  home(-5.4,12,-12.9,9.3,7.8,0x56b6cf,true);
+  home(5.3,10.4,-13.6,9.3,7.6,0xffb350,true);
+  home(-15.5,13,-12.9,8.9,7.75,0xf57a53,true);
+  home(15.65,11.6,-13.9,9.7,7.2,0xfcddac,true);
+  // Fill the reverse view revealed by the rotating shoulder camera.
+  for(let row=0;row<6;row++)for(let col=-6;col<=6;col++){
+    if(!row&&Math.abs(col)>1&&Math.abs(col)<6)continue;
+    const x=col*12+random()*1.8,z=14+row*13+random()*1.3;
+    const y=8+random()*(row?17:7);
+    home(x,y,z,10,9,pick(plaster),row===0&&Math.abs(col)<3);
+    if(row&&random()<.6)cyl(x+2,y,z,1.15,2.2,iron);
+  }
+  tree(2,11,-4,1.62);tree(-2,10,6,1.7);
+  for(const r of terraces){
+    const {x,z,w,d,wall,footX:u,footZ:v,trim,poleX,poleZ}=r,y=r.y-.04;
+    terrace(x,y,z,w,d,wall,.57);
+    for(let j=1;j<w/.76;j++)box(x-w/2+j*.76,y+.035,z,.012,.006,d-.36,0xc77955);
+    for(let j=1;j<d/.76;j++)box(x,y+.035,z-d/2+j*.76,w-.36,.006,.012,0xc77955);
+    for(const k of [-1,1]){
+      const X=x+k*(w/2-.09);
+      box(X,y-1.88,z,.06,1.74,d*.43,0x436070);
+      box(X,y-.92,z,.42,.11,d*.5,cream);
+      for(let j=-1;j<=1;j++){
+        box(X,y-1.85,z+j*d*.14,.09,1.79,.06,wood);
+        box(x+w*.24*j,y-1.9,z+k*d/2,.82,1.55,.07,0x395266);
+      }
+    }
+    // Painted threshold and a small floral rangoli underfoot.
+    cyl(u,y+.039,v,.79,.004,0xad5038,.79,24);
+    cyl(u,y+.043,v,.75,.004,0xf9c17b,.75,24);
+    for(let j=0;j<16;j++){
+      const a=j*Math.PI/8,s=Math.sin(a),c=Math.cos(a);
+      const p=(rad,side)=>[u+rad*s+side*c,y+.049,v+rad*c-side*s];
+      const petal=j%2?trim:0xfff3c3;
+      tri(p(.35,0),p(.56,-.098),p(.72,0),petal);
+      tri(p(.35,0),p(.72,0),p(.56,.098),petal);
+    }
+    cyl(u,y+.048,v,.46,.005,0xc96b49,.46,24);
+    cyl(u-.14,y+.054,v+.04,.31,.004,0x93533f,.31,14);
+    cyl(poleX,y,poleZ,.032,2.56,wood);
+    cyl(poleX,y+2.53,poleZ,.064,.12,0xffc73e,.016,8);
+    pot(poleX+(x-poleX)*.42,y,poleZ,.72);
+    const sign=Math.sign(poleZ-z);
+    const a=[x-w/2+.23,y+1.45,z+sign*(d/2-.24)];
+    const b=[x+w/2-.23,a[1],a[2]];
+    for(const p of [a,b])cyl(p[0],y,p[2],.021,1.46,wood);
+    garland(a,b,.26,Math.round(w*2.4));
+  }
+  for(const [a,b] of [[0,3],[1,7],[2,3],[4,7]]){
+    const point=r=>[r.poleX,r.y+1.88,r.poleZ];
+    garland(point(terraces[a]),point(terraces[b]),.57,13);
   }
   const world=mesh();
   const weights=new Uint8Array(world.geometry.attributes.position.count);

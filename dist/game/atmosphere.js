@@ -18,6 +18,7 @@ function lantern(){
 }
 
 function thermal(ctx,x,y,r,t){
+  const alpha=ctx.globalAlpha;
   ctx.save();ctx.translate(x,y);ctx.scale(r,r);
   ctx.shadowColor='#00c8f3';ctx.shadowBlur=9;
   ctx.strokeStyle='#00769d9c';ctx.lineWidth=.085;
@@ -31,14 +32,14 @@ function thermal(ctx,x,y,r,t){
   }
   for(let i=0;i<16;i++){
     const age=(t*.68+i*.347)%1;
-    ctx.globalAlpha=.94*Math.sin(age*Math.PI);
+    ctx.globalAlpha=alpha*.94*Math.sin(age*Math.PI);
     ctx.fillStyle='#c6ffff';
     ctx.fillRect(.85*Math.sin(i*27+t*.64),.06-age*.84,.025,.065);
   }
   for(let i=0;i<2;i++){
     const h=-.17-i*.17+Math.sin(t*4)*.04;
     ctx.beginPath();ctx.moveTo(-.16,h);ctx.lineTo(0,h-.135);ctx.lineTo(.16,h);
-    ctx.globalAlpha=.95;ctx.lineWidth=.095;ctx.strokeStyle='#0787a5';ctx.stroke();
+    ctx.globalAlpha=alpha*.95;ctx.lineWidth=.095;ctx.strokeStyle='#0787a5';ctx.stroke();
     ctx.lineWidth=.055;ctx.strokeStyle='#bfffff';ctx.stroke();
   }
   ctx.restore();
@@ -104,6 +105,7 @@ export function atmosphere(camera,ctx){
       if(r>h*.32)continue;
       // Let the kite stay readable during the pass through a ring.
       if(game.player.inside&(1<<i))ctx.globalAlpha=.33;
+      if(game.rooftop)ctx.globalAlpha*=clamp(1.3-r/h*4,.36,.88);
       thermal(ctx,screen.x,screen.y,r,t);ctx.globalAlpha=1;
     }
     windTravel+=Math.max(0,t-last)*player.wind*.021;last=t;

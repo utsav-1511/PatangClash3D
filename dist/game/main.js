@@ -1,8 +1,11 @@
+import {grip} from './terraces.js';
+import {flyer} from './flyers.js';
+import {shoulderCamera,lens,target,presentation} from './shoulder.js';
 import {session} from './session.js';
 import {interfaceLayer,designs} from './ui.js';
 import {ROUND} from './round.js';
 import {syncAudio} from './audio.js';
-import {Clock,STEP,clamp,depthAt} from './flight.js';
+import {Clock,STEP} from './flight.js';
 import {match} from './match.js';
 import {sampleSlot} from './combat.js';
 import {effects} from './effects.js';
@@ -42,9 +45,13 @@ export function run(T){
   const canvas=document.querySelector('#arena'),clock=new Clock();
   const camera=new T.PerspectiveCamera(54,1,.1,620);
   const fx=effects(camera),fleet=new T.Group(),controls=bindControls(canvas);
+  const shoulder=shoulderCamera(camera),display=presentation(T),people=new T.Group();
+  const celebrated=new Float64Array(8);
+  const visible=new T.Frustum(),projection=new T.Matrix4();
   let game,step,net,playing=false,finished=false,last=performance.now(),resized=false;
   window.addEventListener('resize',()=>{resized=true});
   function cut(event){
+    celebrated[event.win.id]=game.tick;
     if(playing)ui.cut(event,game.tick);
     fx.cut(event,game.tick);
   }
@@ -58,7 +65,13 @@ export function run(T){
   }
   const sails=lobby.game.slots.map(s=>designs.map((d,i)=>model(d.paint,s.scale,i)));
   const rivals=lobby.game.slots.map(s=>model(s.paint??lobby.game.slots[1].paint,s.scale,s.id||1));
-  const {draw,resize}=makeRenderer(T,canvas,city(T),fleet,camera);
+  const cast=lobby.game.slots.map(slot=>{
+    const actor=flyer(T,slot.id);
+    actor.animate(slot,slot.kite.state,0,0);
+    people.add(actor.mesh);
+    return actor;
+  });
+  const {draw,resize}=makeRenderer(T,canvas,city(T),fleet,camera,people);
   let selected=0;
   function select(index){
     selected=index;
@@ -72,7 +85,7 @@ export function run(T){
     }
   }
   function reset(live){
-    playing=live;finished=false;
+    playing=live;finished=false;shoulder.reset();celebrated.fill(-Infinity);
     for(const child of fleet.children)child.visible=false;
     select(selected);controls.enable(live);fx.reset();
     clock.remainder=0;last=performance.now();
@@ -106,22 +119,29 @@ export function run(T){
     const player=game.player,kite=player.kite;
     if(net)select(selected);
     if(!finished)syncAudio(game,!playing);
-    let s=kite.sample(alpha);
-    if(!playing&&!finished)s=showcase(camera,s);
+    const preview=!playing&&!finished,roof=!preview&&controls.rooftop;
+    const seconds=slot=>Math.max(0,slot.down-alpha*(net?.replica?5:1))*STEP;
+    let s=target(player,kite.sample(alpha),seconds(player));
+    game.rooftop=roof?cast[player.id]:null;
+    if(roof)shoulder.follow(player,s,elapsed);
     else{
-      if(player.down){
-        // Watch the broken kite drift away, then ease home before relaunch.
-        const u=clamp(1-player.down*STEP,0,1),k=u*u*(3-2*u);
-        const [x,y]=player.home;
-        s.x+=(x-s.x)*k;s.y+=(y-s.y)*k;s.z+=(depthAt(x,y)-s.z)*k;
-        s.trailX*=1-k;s.trailY*=1-k;
-      }
-      follow(camera,s);fx.shakeCamera(game.tick,elapsed);
+      shoulder.reset();lens(camera,camera.aspect<.8?62:54);
+      if(preview)s=showcase(camera,s);
+      else follow(camera,s);
     }
+    if(!preview)fx.shakeCamera(game.tick,elapsed);
+    visible.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     for(const slot of game.slots){
-      const state=!playing&&!finished&&!slot.id?s:sampleSlot(slot,alpha);
-      slot.view.update(state);
-      if(!slot.down)slot.line=tetherNodes(slot.anchor,slot.view.bridle,state.tension,state.t);
+      const actor=cast[slot.id],time=seconds(slot);
+      const aim=slot===player?s:target(slot,slot.kite.sample(alpha),time);
+      const age=(game.tick-celebrated[slot.id])*STEP;
+      // Off-screen terraces still need their precise tether endpoint.
+      actor.mesh.visible=slot===player||visible.intersectsSphere(actor.mesh.geometry.boundingSphere);
+      if(actor.mesh.visible)actor.animate(slot,aim,now*.001,elapsed,age<.8?1-age/.8:0,time);
+      else grip(slot,aim,actor.gripPoint);
+      const state=slot.down&&time>1.92?sampleSlot(slot,alpha):aim;
+      display(slot,state,actor.gripPoint,time,roof?camera:null);
+      if(!slot.down||slot.tying)slot.line=tetherNodes(actor.gripPoint,slot.view.bridle,state.tension,state.t);
     }
     draw(game.tick*STEP,game.round.dusk,elapsed);fx.draw(game,!playing);
     if(playing){

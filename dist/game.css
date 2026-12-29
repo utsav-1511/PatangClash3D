@@ -292,3 +292,24 @@ tbody tr:first-child td:first-child{color:#ffdd70}
  #room{top:54px}
  #notice{top:29%}
 }
+
+/* Camera switch leaves pointer and movement inputs on the arena. */
+#camera{border-radius:24px;width:auto;padding:0 14px;gap:7px;font-size:14px}
+#camera[aria-pressed=true]{color:var(--gold);border-color:#ffd964ad}
+#camera kbd{font-size:11px;padding:3px 5px}
+.tactile #camera kbd{display:none}
+@media(max-width:1060px){
+ #camera{padding:0;aspect-ratio:1}
+ #camera span,#camera kbd{display:none}
+}
+@media(max-width:560px){
+ #camera{position:absolute;right:38px;top:45px;width:34px;height:34px}
+}
+
+/* Use the empty room-badge position for offline feedback. */
+body[data-screen=play]:has(#room[hidden]) #notice{
+ left:max(var(--gap),env(safe-area-inset-left));top:calc(max(var(--gap),env(safe-area-inset-top)) + 74px);transform:none
+}
+@media(max-width:790px){
+ body[data-screen=play]:has(#room[hidden]) #notice{top:calc(max(var(--gap),env(safe-area-inset-top)) + 56px);font-size:12px}
+}

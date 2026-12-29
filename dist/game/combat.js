@@ -1,3 +1,4 @@
+import {grip} from './terraces.js';
 import {ANCHOR,Kite,STEP,clamp,depthAt} from './flight.js';
 import {pose,tetherNodes} from './patang.js';
 import {roundState,updateThermals} from './round.js';
@@ -62,6 +63,7 @@ function launch(slot,t){
 function string(slot){
   const s=slot.kite.state;
   pose(slot.body,s);
+  grip(slot,s,slot.anchor);
   const end=slot.body.position.clone().set(0,-.26,.64).applyMatrix4(slot.body.matrix);
   slot.nodes=tetherNodes(slot.anchor,end,s.tension,s.t);
 }

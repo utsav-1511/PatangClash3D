@@ -74,6 +74,21 @@ export function bindControls(canvas){
   }
   window.addEventListener('blur',reset);
   document.addEventListener('visibilitychange',reset);
+  const camera=document.getElementById('camera');
+  let roof=false;
+  function toggle(){
+    if(!enabled)return;
+    roof=!roof;
+    camera.setAttribute('aria-pressed',String(roof));
+    camera.title=(roof?'Switch to Sky Cam':'Switch to Rooftop Cam')+' (C)';
+    camera.setAttribute('aria-label',camera.title);
+    camera.querySelector('span').textContent=roof?'Rooftop Cam':'Sky Cam';
+    canvas.focus({preventScroll:true});
+  }
+  camera.onclick=toggle;
+  window.addEventListener('keydown',e=>{
+    if(e.code==='KeyC'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey)toggle();
+  });
   const full=document.querySelector('#full');
   full.hidden=!document.fullscreenEnabled;
   full.onclick=async()=>{
@@ -93,5 +108,5 @@ export function bindControls(canvas){
     kite.setPull(keys.has('Space')||(buttons&1)||active.includes('pull'));
     kite.setSlack(held('ShiftLeft','ShiftRight')||(buttons&2)||active.includes('slack'));
   }
-  return {read,enable(value){enabled=value;reset()}};
+  return {read,get rooftop(){return roof},enable(value){enabled=value;reset()}};
 }

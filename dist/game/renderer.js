@@ -3,7 +3,7 @@ import {software} from './software.js';
 import {skyDome,sunset} from './sky.js';
 import {outskirts} from './landmarks.js';
 
-export function makeRenderer(T,canvas,world,patang,camera){
+export function makeRenderer(T,canvas,world,patang,camera,flyers){
   const scene=new T.Scene();
   const sun=new T.DirectionalLight(0xffd094,3.55);
   sun.position.set(44,46,-39);sun.target.position.set(0,8,-15);
@@ -13,7 +13,7 @@ export function makeRenderer(T,canvas,world,patang,camera){
   sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00035;sun.shadow.normalBias=.027;
   const hemi=new T.HemisphereLight(0xfff2ff,0xc7affb,1.82);
   scene.fog=new T.FogExp2(0xffb27a,.00665);
-  scene.add(world,patang,sun,sun.target,hemi);
+  scene.add(world,patang,flyers,sun,sun.target,hemi);
   let renderer,backup,sky;
   const context=canvas.getContext('webgl2',{alpha:false,antialias:true});
   if(context){
@@ -29,13 +29,13 @@ export function makeRenderer(T,canvas,world,patang,camera){
     patang.children.forEach((sail,i)=>sail.add(print(sail.userData.print??i)));
     scene.add(outskirts(T));
     sky=skyDome(T,scene,camera);
-  }else backup=software(T,canvas,world,patang,sun,hemi,scene.fog);
+  }else backup=software(T,canvas,world,patang,sun,hemi,scene.fog,flyers);
 
   let quality=1,frames=0,elapsed=0,skyHeight=0,sunsetLevel=-1;
   function resize(){
     const aspect=innerWidth/innerHeight;
     camera.aspect=aspect;
-    camera.fov=aspect<.8?62:54;
+    if(camera.near===.1)camera.fov=aspect<.8?62:54;
     camera.updateProjectionMatrix();
     const budget=renderer?2100000:820000;
     const scale=Math.min(renderer?Math.min(1.65,devicePixelRatio):1,Math.sqrt(budget/(innerWidth*innerHeight)))*quality;

@@ -11,27 +11,32 @@ function project(camera,v){
   p.x=(1+p.x)*innerWidth*.5;p.y=(1-p.y)*innerHeight*.5;
   return p;
 }
-function stroke(ctx,camera,nodes,color,width){
+function stroke(ctx,camera,nodes,color,width,curve=false){
   ctx.beginPath();
-  let connected=false;
+  let previous=null;
   for(const v of nodes){
     const p=project(camera,v);
-    if(!front(p)){connected=false;continue}
-    if(connected)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);
-    connected=true;
+    if(!front(p)){previous=null;continue}
+    // Round the visible slack spans, preserving the grip and both lock pins.
+    if(!previous)ctx.moveTo(p.x,p.y);
+    else if(curve)ctx.quadraticCurveTo(previous.x,previous.y,(previous.x+p.x)/2,(previous.y+p.y)/2);
+    else ctx.lineTo(p.x,p.y);
+    previous=p;
   }
+  if(curve&&previous)ctx.lineTo(previous.x,previous.y);
   ctx.lineJoin='round';ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
 }
 function thread(ctx,camera,slot,d){
   const {line,kite,lock}=slot;
+  const curve=!lock&&kite.state.tension<.9;
   if(!slot.local){
-    stroke(ctx,camera,line,'#3e214b99',lock?3:2);
-    stroke(ctx,camera,line,lock?'#ffdf5a':'#fff7d5ce',lock?1.7:1);
+    stroke(ctx,camera,line,'#3e214b99',lock?3:2,curve);
+    stroke(ctx,camera,line,lock?'#ffdf5a':'#fff7d5ce',lock?1.7:1,curve);
     return;
   }
   const active=kite.mode!=='free',glow=kite.mode==='pull'?'#ff0d25':'#359dff';
   ctx.shadowColor=glow;ctx.shadowBlur=active?14*d:0;
-  stroke(ctx,camera,line,active?glow:'#5a2b4ca6',active?5:2.6);
+  stroke(ctx,camera,line,active?glow:'#5a2b4ca6',active?5:2.6,curve);
   if(active)ctx.stroke();
   ctx.shadowBlur=0;ctx.lineWidth=active?2.25:1.4;
   ctx.strokeStyle=kite.mode==='pull'?'#ff645c':kite.mode==='slack'?'#e4ffff':'#fff6ca';ctx.stroke();
@@ -170,10 +175,23 @@ export function effects(camera){
       }
       ctx.closePath();ctx.clip('evenodd');
     }
+    if(game.rooftop){
+      // The effects canvas has no depth buffer. Keep distant lines behind
+      // the near shoulder and head, using their animated world positions.
+      const head=project(camera,game.rooftop.crown),body=project(camera,game.rooftop.waist);
+      const radius=h*.117*camera.projectionMatrix.elements[5]/camera.position.distanceTo(game.rooftop.crown);
+      ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);
+      ctx.moveTo(body.x-radius,h);
+      ctx.lineTo(body.x-1.1*radius,body.y);
+      ctx.lineTo(head.x-radius,head.y);
+      ctx.arc(head.x,head.y,radius,Math.PI,2*Math.PI);
+      ctx.lineTo(body.x+1.1*radius,body.y);
+      ctx.lineTo(body.x+radius,h);ctx.closePath();ctx.clip('evenodd');
+    }
     air(game,preview);
     respawn.hidden=!player.down;
     if(player.down){
-      const countdown=player.handoff?'Launching…':'Back in '+Math.ceil(player.down*STEP)+'s';
+      const countdown=player.handoff?'Launching…':'Tying New Kite · '+Math.ceil(player.down*STEP)+'s';
       if(respawn.textContent!==countdown)respawn.textContent=countdown;
     }
     for(const lock of game.locks){
@@ -183,15 +201,17 @@ export function effects(camera){
       pin(a.line,at,point);pin(b.line,bt,point);
       lock.screen=project(camera,point);
     }
-    for(const slot of game.slots)if(!slot.local&&!slot.down)thread(ctx,camera,slot,d);
-    if(!player.down&&!preview)thread(ctx,camera,player,d);
+    for(const slot of game.slots)if(!slot.local&&(!slot.down||slot.tying))thread(ctx,camera,slot,d);
+    if(game.rooftop)ctx.restore();
+    if((!player.down||player.tying)&&!preview)thread(ctx,camera,player,d);
     const labels=[];
     const lockY=Math.max(78,h*.235);
     if(player.lock)labels.push({x:w*.5,y:lockY});
     if(!preview)for(const slot of [...game.slots].sort((a,b)=>b.local-a.local||a.bot-b.bot)){
       if(slot.down||(slot.bot&&slot.lock)||!slot.view.kite.visible)continue;
       const p=project(camera,slot.view.kite.position);
-      p.y-=16+h*slot.scale*.16/Math.max(.7,(camera.position.z-slot.view.kite.position.z)/11);
+      const distance=camera.position.distanceTo(slot.view.kite.position);
+      p.y-=16+Math.min(h*.24,h*.85*slot.scale*camera.projectionMatrix.elements[5]/distance);
       if(!visible(p)||p.x<50||p.x>w-50||p.y<80||p.y>h-95||(p.x<260&&p.y<110))continue;
       if(slot.bot&&Math.abs(p.x-w*.5)<h*.16+32&&Math.abs(p.y-h*.46)<h*.18)continue;
       if(labels.some(q=>Math.abs(p.x-q.x)<145&&Math.abs(p.y-q.y)<26))continue;

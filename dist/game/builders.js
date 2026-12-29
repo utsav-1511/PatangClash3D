@@ -51,5 +51,5 @@ export function batch(T){
     o.castShadow=o.receiveShadow=true;
     return o;
   }
-  return {part,box,cyl,rod,tri,mesh};
+  return {part,box,cyl,rod,tri,mesh,get count(){return positions.length/3}};
 }

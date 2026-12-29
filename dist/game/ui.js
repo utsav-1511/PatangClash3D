@@ -139,7 +139,7 @@ export function interfaceLayer({start,preview,select,replay}){
       meter.setAttribute('aria-valuenow',value);
       meter.style.setProperty('--value',clamp(50+value*.48,2,98)+'%');
     }
-    write(hud.mode,player.down?'Line cut':'Tension');
+    write(hud.mode,player.down?'Relaunch':'Tension');
     for(const key of ['pull','slack']){
       const held=String(kite.mode===key);
       if(hud[key].getAttribute('aria-pressed')!==held)hud[key].setAttribute('aria-pressed',held);

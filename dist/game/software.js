@@ -39,7 +39,7 @@ function raster(buf,xy,idx,palette,shade,shadows,uv,twosided){
       for(let x=x0;x<=x1;x++,q++,u+=du,v+=dv){
         if(u<-.00001||v<-.00001||u+v>1.00001)continue;
         const a=(1-u-v)*az,b=u*bz,c=v*cz,z=a+b+c;
-        if(depth[q]>z)continue;
+        if(depth[q]>z||z>buf.maxDepth)continue;
         depth[q]=z;
         if(!pixels)continue;
         let lit=col;
@@ -75,11 +75,11 @@ function bake(o,light,hemi,fog,T){
   }
   return {direct,shade,idx,xy:new Float32Array(p.length),p};
 }
-export function software(T,canvas,city,kite,light,hemi,fog){
+export function software(T,canvas,city,kite,light,hemi,fog,flyers){
   const ctx=canvas.getContext('2d',{alpha:false}),cache=new T.Matrix4(),m=new T.Matrix4();
   const world=bake(city,light,hemi,fog,T);
   const moving=[];
-  for(const sail of kite.children){
+  for(const sail of [...kite.children,...flyers.children]){
     sail.traverse(o=>{if(o.isMesh)moving.push({sail,o,...bake(o,light,hemi,fog,T)})});
   }
   const cam=light.shadow.camera;
@@ -87,7 +87,7 @@ export function software(T,canvas,city,kite,light,hemi,fog){
   const uv=new Float32Array(world.p.length),shadows=new Float32Array(SIZE*SIZE);
   project(uv,world.p,m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse),SIZE,SIZE,true);
   raster({w:SIZE,h:SIZE,depth:shadows},uv,world.idx,null,null,null,null,true);
-  let buf,sky,background,output,dirty=true;
+  let buf,sky,background,staticDepth,output,dirty=true;
   return {
     setSky(image){
       ctx.drawImage(image,0,0);
@@ -98,21 +98,31 @@ export function software(T,canvas,city,kite,light,hemi,fog){
       const w=canvas.width=image.width,h=canvas.height=image.height;
       this.setSky(image);
       output=ctx.createImageData(w,h);
-      background=new Uint32Array(w*h);
+      background=new Uint32Array(w*h);staticDepth=new Float32Array(w*h);
       buf={w,h,pixels:new Uint32Array(output.data.buffer),depth:new Float32Array(w*h)};
       dirty=true;
     },
     draw(camera){
       const {w,h,pixels,depth}=buf;
+      buf.maxDepth=1/camera.near;
       m.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
       if(dirty||!m.equals(cache)){
         cache.copy(m);dirty=false;
-        pixels.set(sky);depth.fill(0);
+        const offset=Math.min(h-1,Math.max(0,Math.round(h*.5*camera.projectionMatrix.elements[5]*(Math.tan(camera.rotation.x)+.082))));
+        if(offset){
+          // Stretch the upper sky to the new horizon without a hard seam.
+          const span=Math.floor(.23*h);
+          for(let y=0;y<Math.min(h,offset+span);y++){
+            const row=Math.floor(y*span/(span+offset))*w;
+            pixels.set(sky.subarray(row,row+w),y*w);
+          }
+          if(offset+span<h)pixels.set(sky.subarray(span*w,w*(h-offset)),(offset+span)*w);
+        }else pixels.set(sky);
+        depth.fill(0);
         project(world.xy,world.p,m,w,h,false);
         raster(buf,world.xy,world.idx,world.direct,world.shade,shadows,uv,false);
-        background.set(pixels);
-      }else pixels.set(background);
-      depth.fill(0);
+        background.set(pixels);staticDepth.set(depth);
+      }else{pixels.set(background);depth.set(staticDepth)}
       for(const {sail,o,p,xy,idx,direct} of moving){
         if(!sail.visible)continue;
         project(xy,p,m.multiplyMatrices(cache,o.matrixWorld),w,h,false);

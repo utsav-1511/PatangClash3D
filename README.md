@@ -20,9 +20,14 @@ Rooms use public Broadcast and Presence channels. Anyone who knows a four-letter
 
 ## Controls
 
+- Start in **Sky Cam**. Press **C** or use the HUD camera button to switch between following the kite and watching from behind your flyer. The camera choice is local to each player.
 - Steer with WASD, the arrow keys, the mouse, the touch thumbstick or a touch drag. Mouse input eases back to hover when movement stops.
 - Hold Space, the left mouse button, or the Pull button (Kheench) to tighten the line. Pull has precedence if both actions are held.
 - Hold Shift, the right mouse button, or the Slack button (Dheel) to pay out line. Steer during the initial burst for the quickest turn.
+
+## Rooftop festival
+
+Each of the eight slots owns a separate terrace, flyer, wind flag and wooden charkhi. Watch the line run from the reel through both hands to the kite. Kheench tightens the manja as the flyer pulls hand over hand. Dheel pays out line and allows it to sag. After a cut, the winner jumps and the losing flyer ties and tosses a new kite during the existing three-second recovery.
 
 ## Sound
 
@@ -54,6 +59,7 @@ The playable sky spans 64.8 m horizontally and 26.1 m vertically. Follow the cya
 - `game/bots.js` sends the same steering, pull and slack commands as the player. `game/combat.js` checks six spans per string in 3D within 0.78 m, tracks locks and scores, and handles cut flight and respawns.
 - `game/effects.js` draws strings, sparks, confetti and combat readouts. A player cut slows the scene for 0.35 seconds. Bot duels slow only the two participants so distant fights leave player controls responsive.
 - `game/input.js` maps browser events to those three methods. `game/main.js` coordinates the clock, camera and live readouts.
+- `game/terraces.js` supplies the eight rooftop footprints and moving grip coordinates shared by the simulation and visuals. `game/flyers.js` batches the moving body, charkhi and flag into one mesh per rooftop. `game/shoulder.js` handles the over-the-shoulder camera and respawn presentation.
 - `game/builders.js`, `city.js`, `sky.js` and `patang.js` generate the environment, sail and rigging. The tether projects seven world-space points onto a transparent canvas so its six spans keep a consistent width.
 - `game/landmarks.js` adds the clock tower, reservoir and instanced skyline. `game/atmosphere.js` projects the rings, lanterns, birds, streaks and boundary wisps. `game/patterns.js` shares four canvas prints across the fleet.
 - `game/renderer.js` uses ACES tone mapping, static soft shadows, instanced clouds and a GLSL sky. It adapts scene resolution to frame rate while keeping the HUD and simulation independent. Without WebGL 2, `game/software.js` uses the main city mesh, original vertex-coloured kites and a painted sunset with a dusk variant. GPU-only details such as outer instances and moving flag tips are omitted.
