@@ -1,3 +1,4 @@
+import {syncAudio} from './audio.js';
 import {Clock,STEP,clamp} from './flight.js';
 import {arena,sampleSlot} from './combat.js';
 import {effects} from './effects.js';
@@ -33,6 +34,7 @@ export function run(T){
     read();
     const elapsed=(now-last)/1000;
     const alpha=clock.advance(elapsed,game.step);last=now;
+    syncAudio(game);
     const s=kite.sample(alpha);
     if(player.down){
       // Watch the broken kite drift away, then ease home before relaunch.

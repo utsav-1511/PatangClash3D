@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#f59976">
 <title>Patang Clash 3D</title>
 <link rel="stylesheet" href="./game.css">
+<link rel="stylesheet" href="./audio.css">
 <link rel="icon" href="data:,">
 </head>
 <body>
@@ -32,6 +33,13 @@
 <i></i>
 <span title="Altitude above ground"><svg viewBox="0 0 24 24"><path d="M12 18V3M6 9l6-6 6 6M4 21h16"/></svg><strong id="alt">24</strong> m</span>
 </div>
+<button id="sound" class="glass" type="button" title="Mute sound" aria-label="Mute sound" aria-pressed="false">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/>
+<path class="waves" d="M15.7 8.6a5 5 0 0 1 0 6.8M18.6 5.8a9 9 0 0 1 0 12.4"/>
+<path class="silent" d="m16 9 6 6m0-6-6 6"/>
+</svg>
+</button>
 </header>
 <div id="result" role="status" hidden><div>KAI PO CHE!</div><span></span></div>
 <div class="glass" id="respawn" hidden></div>
@@ -47,6 +55,7 @@
 <button id="full" class="glass" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
 </footer>
 <p id="error" hidden role="alert"></p>
+<script type="module" src="./game/audio.js"></script>
 <script type="module" src="./game/start.js"></script>
 </body>
 </html>

@@ -8,6 +8,12 @@ A single-player rooftop kite fight against seven AI rivals. Serve `dist/` over H
 - Hold Space, the left mouse button, or Kheench to tighten the line. Pull has precedence if both actions are held.
 - Hold Shift, the right mouse button, or Dheel to pay out line. Steer during the initial burst for the quickest turn.
 
+## Sound
+
+Click, tap or use the keyboard to unlock sound. Use the speaker button in the upper right to mute or unmute. Wind follows your speed and gusts. Dheel spins the reel, Pench raises the pitch of the string buzz, and cuts trigger a snap, bells and drum hits. The last five seconds beep before a short fanfare.
+
+`game/audio.js` reads the existing game state. `game/synth.js` generates every sound locally with Web Audio oscillators, filters and noise. There are no audio downloads.
+
 ## Pench Clash
 
 Bring your string across another line to enter a 1.2-second Pench Lock. Watch the gold sparks and the lead indicator. Hold Kheench to build tension and steer upward for a small height advantage. Dheel can help you reach a crossing, but holding it through the end of the lock leaves your line slack.
