@@ -69,7 +69,7 @@ function string(slot){
 export function arena(T,onCut=()=>{}){
   const slots=[{name:'You',home:[0,24],reel:ANCHOR},...bots].map((spec,id)=>{
     const scale=id ? .58 : 1;
-    const slot={...spec,id,scale,kite:new Kite(),anchor:new T.Vector3(...spec.reel),
+    const slot={...spec,id,scale,local:id===0,bot:id!==0,kite:new Kite(),anchor:new T.Vector3(...spec.reel),
       body:new T.Object3D(),stop:0,lock:null,grace:90,score:0,combo:0,huntAt:1.6+id*.45};
     slot.body.scale.setScalar(scale);
     launch(slot,0);string(slot);
@@ -114,7 +114,10 @@ export function arena(T,onCut=()=>{}){
         }
       }else if(slot.grace)slot.grace--;
     }
-    for(const slot of slots)if(slot.id&&!slot.down)pilot(slot,slots,time);
+    for(const slot of slots)if(!slot.down){
+      if(slot.bot)pilot(slot,slots,time);
+      else slot.controller?.apply(slot.kite);
+    }
     for(const slot of slots)if(!slot.down){
       slot.kite.step(slot.rate,updateThermals(slot,round.rings),round.dusk);
       string(slot);
@@ -142,7 +145,13 @@ export function arena(T,onCut=()=>{}){
       }
     }
   }
-  return {slots,locks,round,step,get tick(){return frame}};
+  // Restore the same fixed-step clock and contact geometry on a replica.
+  function restore(tick,seconds,stop){
+    frame=round.elapsed=tick;time=seconds;slow=stop;
+    for(const slot of slots)string(slot);
+  }
+  return {slots,locks,round,step,restore,player:slots[0],
+    get tick(){return frame},get seconds(){return time},get slow(){return slow}};
 }
 
 export function sampleSlot(slot,alpha){

@@ -1,3 +1,4 @@
+import {connect,validCode} from './network.js';
 import {standings} from './match.js';
 import {STEP,clamp} from './flight.js';
 
@@ -33,7 +34,7 @@ function choice({name,ink:[a,b]},index){
     </svg></label>`;
 }
 
-export function interfaceLayer({start,preview,select}){
+export function interfaceLayer({start,preview,select,replay}){
   const form=id('start'),feed=id('feed'),meter=id('tension');
   let rankDirty=true,selected=0,nickname='Player',feedUntil=0,priorityUntil=0;
   const hud={};
@@ -48,25 +49,70 @@ export function interfaceLayer({start,preview,select}){
     id('lobby').hidden=name!=='start';id('finish').hidden=name!=='end';
     feed.hidden=true;feedUntil=priorityUntil=0;
   }
-  function play(){
-    nickname=id('nickname').value.trim()||'Player';
-    screen('play');start(selected);
+  const code=id('code'),info=id('connecting'),notice=id('notice');
+  let noticeTimer,busy=false;
+  function toast(text){
+    clearTimeout(noticeTimer);notice.textContent=text;notice.hidden=false;
+    noticeTimer=setTimeout(()=>notice.hidden=true,2600);
+  }
+  function status(room,host){
+    id('room').hidden=!room;
+    if(!room){toast('Offline Arena — 7 Bots');return}
+    const privateCode=validCode(room.name);
+    const label=privateCode?'Room '+room.name:'Arena '+room.name.at(-1);
+    write(id('room-name'),label+' · '+room.people.length+'/8'+(host?' · Host':''));
+    id('invite').hidden=!privateCode;
+    id('invite').onclick=async()=>{
+      const link=new URL(location.href);link.search='?room='+room.name;link.hash='';
+      try{
+        await navigator.clipboard.writeText(link.href);
+        toast('Invite link copied');
+      }catch{window.prompt('Copy Invite Link',link.href)}
+    };
+  }
+  function playing(){
+    screen('play');rankDirty=true;
     id('arena').focus({preventScroll:true});
   }
-  form.onsubmit=e=>{e.preventDefault();play()};
-  id('again').onclick=play;
+  function pending(value){
+    busy=value;form.setAttribute('aria-busy',String(value));
+    for(const el of form.querySelectorAll('input,button'))el.disabled=value;
+  }
+  async function play(mode){
+    if(busy)return;
+    const key=code.value.toUpperCase();
+    if(mode==='join'&&!validCode(key)){
+      info.hidden=false;write(info,'Enter a four-letter room code');code.focus();return;
+    }
+    nickname=id('nickname').value.trim()||'Player';
+    pending(true);
+    info.hidden=false;write(info,'Connecting…');
+    const room=await connect({mode,code:key,nickname,kiteDesign:selected});
+    pending(false);
+    if(room?.error){write(info,room.error);code.select();return}
+    info.hidden=true;playing();start(selected,room);
+    if(!room)status(null);
+  }
+  code.oninput=()=>{code.value=code.value.replace(/[^a-z]/gi,'').toUpperCase();info.hidden=true};
+  code.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();play('join')}};
+  form.onsubmit=e=>{e.preventDefault();play('quick')};
+  id('create').onclick=()=>play('create');
+  id('join').onclick=()=>play('join');
+  id('again').onclick=()=>replay(selected);
   id('change').onclick=()=>{
-    screen('start');preview(selected);
+    screen('start');preview(selected);notice.hidden=true;id('room').hidden=true;
     id('lobby').scrollTop=0;
     form.querySelector(':checked').focus({preventScroll:true});
   };
-  id('quick').disabled=false;
+  pending(false);
+  const invite=new URL(location.href).searchParams.get('room')?.toUpperCase();
+  if(validCode(invite)){code.value=invite;queueMicrotask(()=>play('join'))}
 
   function cut({win,lose},tick){
     rankDirty=true;
-    const personal=!win.id||!lose.id;
+    const personal=win.local||lose.local;
     if(!personal&&(tick<priorityUntil||innerWidth<560))return;
-    feed.textContent=win.id?(win.name+' cut '+(lose.id?lose.name:'your line')+'!'):'You cut '+lose.name+'!';
+    feed.textContent=!win.local?(win.name+' cut '+(!lose.local?lose.name:'your line')+'!'):'You cut '+lose.name+'!';
     feedUntil=tick+(personal?140:94);
     if(personal)priorityUntil=feedUntil;
     feed.hidden=false;
@@ -74,13 +120,13 @@ export function interfaceLayer({start,preview,select}){
     feed.animate([{opacity:0,translate:'12px 0'},{opacity:1,translate:'0 0'}],{duration:145});
   }
   function update(game){
-    const {round,slots,tick}=game,player=slots[0],{kite}=player,p=kite.state;
+    const {round,slots,tick}=game,player=game.player,{kite}=player,p=kite.state;
     const t=round.seconds;
     write(hud.time,Math.floor(t/60)+':'+String(t%60).padStart(2,'0'));
     hud.double.hidden=!round.final;
     hud.round.parentNode.classList.toggle('sudden',round.final);
     write(hud.score,player.score);write(hud.cuts,player.cuts);write(hud.combo,'×'+player.combo);
-    if(tick===0||rankDirty){
+    if(tick===0||rankDirty||player.owner){
       write(hud.rank,ordinal(standings(slots).indexOf(player)+1));
       rankDirty=false;
     }
@@ -99,9 +145,11 @@ export function interfaceLayer({start,preview,select}){
       if(hud[key].getAttribute('aria-pressed')!==held)hud[key].setAttribute('aria-pressed',held);
     }
   }
-  function finish(slots){
+  function finish({slots,player}){
     const list=standings(slots);
-    const rank=list.indexOf(slots[0])+1;
+    const label=id('room').hidden?'Quick Arena':id('room-name').textContent.split(' · ')[0];
+    write(document.querySelector('.finish-heading p'),label+' · Final standings');
+    const rank=list.indexOf(player)+1;
     write(id('place'),ordinal(rank));
     write(id('finish-title'),rank===1?'YOU WIN!':'ROUND OVER');
     const board=id('board');board.replaceChildren();
@@ -109,9 +157,9 @@ export function interfaceLayer({start,preview,select}){
       const row=board.insertRow();
       row.insertCell().textContent=ordinal(i+1);
       const pilot=row.insertCell(),mark=document.createElement('span');
-      mark.style.background=s.id?'#'+s.paint[0].toString(16).padStart(6,'0'):designs[selected].ink[0];
-      pilot.append(mark,s.id?s.name:nickname);
-      if(!s.id){
+      mark.style.background=s.bot?'#'+s.paint[0].toString(16).padStart(6,'0'):designs[s.design??selected].ink[0];
+      pilot.append(mark,s.local?nickname:s.name);
+      if(s.local){
         row.className='me';
         const you=document.createElement('small');you.textContent='You';pilot.append(you);
       }
@@ -120,5 +168,5 @@ export function interfaceLayer({start,preview,select}){
     screen('end');id('finish').scrollTop=0;
     id('again').focus({preventScroll:true});
   }
-  return {cut,update,finish};
+  return {cut,update,finish,playing,status};
 }

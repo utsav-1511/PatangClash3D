@@ -1,7 +1,8 @@
+import {session} from './session.js';
 import {interfaceLayer,designs} from './ui.js';
 import {ROUND} from './round.js';
 import {syncAudio} from './audio.js';
-import {Clock,STEP,clamp} from './flight.js';
+import {Clock,STEP,clamp,depthAt} from './flight.js';
 import {match} from './match.js';
 import {sampleSlot} from './combat.js';
 import {effects} from './effects.js';
@@ -41,7 +42,7 @@ export function run(T){
   const canvas=document.querySelector('#arena'),clock=new Clock();
   const camera=new T.PerspectiveCamera(54,1,.1,620);
   const fx=effects(camera),fleet=new T.Group(),controls=bindControls(canvas);
-  let game,step,playing=false,finished=false,last=performance.now(),resized=false;
+  let game,step,net,playing=false,finished=false,last=performance.now(),resized=false;
   window.addEventListener('resize',()=>{resized=true});
   function cut(event){
     if(playing)ui.cut(event,game.tick);
@@ -55,33 +56,55 @@ export function run(T){
     fleet.add(view.kite);
     return view;
   }
-  const sails=designs.map((d,i)=>model(d.paint,1,i));
-  const rivals=lobby.game.slots.map(s=>s.id?model(s.paint,s.scale,s.id):null);
+  const sails=lobby.game.slots.map(s=>designs.map((d,i)=>model(d.paint,s.scale,i)));
+  const rivals=lobby.game.slots.map(s=>model(s.paint??lobby.game.slots[1].paint,s.scale,s.id||1));
   const {draw,resize}=makeRenderer(T,canvas,city(T),fleet,camera);
+  let selected=0;
   function select(index){
-    sails.forEach((view,i)=>view.kite.visible=i===index);
-    game.slots[0].view=sails[index];
+    selected=index;
+    for(const s of game.slots){
+      const view=s.bot?rivals[s.id]:sails[s.id][s.design??selected];
+      if(s.view!==view){
+        if(s.view)s.view.kite.visible=false;
+        s.view=view;
+      }
+      view.kite.visible=true;
+    }
   }
-  function begin(index,live){
+  function reset(live){
     playing=live;finished=false;
-    ({game,step}=live?match(T,true,cut):lobby);
-    for(const s of game.slots)s.view=rivals[s.id];
-    select(index);controls.enable(live);fx.reset();
+    for(const child of fleet.children)child.visible=false;
+    select(selected);controls.enable(live);fx.reset();
     clock.remainder=0;last=performance.now();
     if(live)ui.update(game);
   }
-  const ui=interfaceLayer({select,start:index=>begin(index,true),preview:index=>begin(index,false)});
+  function restart(){
+    game=net.game;ui.playing();reset(true);
+  }
+  function begin(index,live,room){
+    net?.close();net=null;selected=index;
+    if(room){
+      net=session(T,room,{cut,status:ui.status,restart});
+      game=net.game;
+    }else ({game,step}=live?match(T,true,cut):lobby);
+    reset(live);
+  }
+  const ui=interfaceLayer({select,start:(index,room)=>begin(index,true,room),preview:index=>begin(index,false),
+    replay(index){
+      if(net?.online)net.replay();
+      else{ui.playing();begin(index,true)}
+    }
+  });
   begin(0,false);
   function frame(now){
     requestAnimationFrame(frame);
+    const elapsed=Math.max(0,(now-last)/1000);last=now;
+    const alpha=net?net.frame(now,elapsed,clock,controls):finished?1:localFrame(elapsed);
     if(finished&&!resized)return;
-    // Resize and repaint together so rotation cannot expose an empty buffer.
     if(resized)resize();
     resized=false;
-    const elapsed=(now-last)/1000;last=now;
-    const player=game.slots[0],kite=player.kite;
-    if(playing)controls.read(kite);
-    const alpha=finished?1:clock.advance(elapsed,step);
+    const player=game.player,kite=player.kite;
+    if(net)select(selected);
     if(!finished)syncAudio(game,!playing);
     let s=kite.sample(alpha);
     if(!playing&&!finished)s=showcase(camera,s);
@@ -89,7 +112,8 @@ export function run(T){
       if(player.down){
         // Watch the broken kite drift away, then ease home before relaunch.
         const u=clamp(1-player.down*STEP,0,1),k=u*u*(3-2*u);
-        s.x*=1-k;s.y+=(24-s.y)*k;s.z*=1-k;
+        const [x,y]=player.home;
+        s.x+=(x-s.x)*k;s.y+=(y-s.y)*k;s.z+=(depthAt(x,y)-s.z)*k;
         s.trailX*=1-k;s.trailY*=1-k;
       }
       follow(camera,s);fx.shakeCamera(game.tick,elapsed);
@@ -103,9 +127,13 @@ export function run(T){
     if(playing){
       ui.update(game);
       if(game.round.elapsed===ROUND){
-        finished=true;playing=false;controls.enable(false);fx.reset();ui.finish(game.slots);
+        finished=true;playing=false;controls.enable(false);fx.reset();ui.finish(game);
       }
     }
+  }
+  function localFrame(elapsed){
+    if(playing)controls.read(game.player.kite);
+    return clock.advance(elapsed,step);
   }
   frame(last);
 }

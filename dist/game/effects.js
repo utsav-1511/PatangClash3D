@@ -23,8 +23,8 @@ function stroke(ctx,camera,nodes,color,width){
   ctx.lineJoin='round';ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
 }
 function thread(ctx,camera,slot,d){
-  const {line,kite,id,lock}=slot;
-  if(id){
+  const {line,kite,lock}=slot;
+  if(!slot.local){
     stroke(ctx,camera,line,'#3e214b99',lock?3:2);
     stroke(ctx,camera,line,lock?'#ffdf5a':'#fff7d5ce',lock?1.7:1);
     return;
@@ -74,8 +74,8 @@ function burst(event,tick,camera){
   const halves=[nodes.slice(0,index),nodes.slice(index+1).reverse()];
   // A steep climb can put the knot below the screen. Keep the celebration
   // visible at the player sail while the snapped line recoils at the knot.
-  const player=event.win.id?lose:event.win;
-  const origin=!player.id&&!visible(project(camera,point))?player.nodes[6]:point;
+  const player=!event.win.local?lose:event.win;
+  const origin=player.local&&!visible(project(camera,point))?player.nodes[6]:point;
   return {...event,tick,pieces,halves,origin};
 }
 function debris(ctx,camera,fx,age){
@@ -130,12 +130,12 @@ export function effects(camera){
   function cut(event,tick){
     const {win,lose,points,point}=event;
     bursts.push(burst(event,tick,camera));
-    if(win.id&&lose.id){
+    if(!win.local&&!lose.local){
       if(visible(project(camera,point)))shake=Math.max(shake,.24);
       return;
     }
     shake=1;
-    banner.querySelector('span').textContent=win.id?win.name+' cut your line':'+'+points+'  ·  You cut '+lose.name;
+    banner.querySelector('span').textContent=!win.local?win.name+' cut your line':'+'+points+'  ·  You cut '+lose.name;
     banner.hidden=false;
     banner.getAnimations().forEach(a=>a.cancel());
     const animation=banner.animate([
@@ -158,7 +158,7 @@ export function effects(camera){
       canvas.width=w*d;canvas.height=h*d;
     }
     ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
-    const player=game.slots[0];
+    const player=game.player;
     if(preview){
       // Mask background threads behind the foreground kite on the start screen.
       const sail=player.view.kite;
@@ -173,7 +173,7 @@ export function effects(camera){
     air(game,preview);
     respawn.hidden=!player.down;
     if(player.down){
-      const countdown='Back in '+Math.ceil(player.down*STEP)+'s';
+      const countdown=player.handoff?'Launching…':'Back in '+Math.ceil(player.down*STEP)+'s';
       if(respawn.textContent!==countdown)respawn.textContent=countdown;
     }
     for(const lock of game.locks){
@@ -183,26 +183,28 @@ export function effects(camera){
       pin(a.line,at,point);pin(b.line,bt,point);
       lock.screen=project(camera,point);
     }
-    for(const slot of game.slots)if(slot.id&&!slot.down)thread(ctx,camera,slot,d);
+    for(const slot of game.slots)if(!slot.local&&!slot.down)thread(ctx,camera,slot,d);
     if(!player.down&&!preview)thread(ctx,camera,player,d);
     const labels=[];
     const lockY=Math.max(78,h*.235);
     if(player.lock)labels.push({x:w*.5,y:lockY});
-    if(!preview)for(const slot of game.slots){
-      if(!slot.id||slot.down||slot.lock||!slot.view.kite.visible)continue;
+    if(!preview)for(const slot of [...game.slots].sort((a,b)=>b.local-a.local||a.bot-b.bot)){
+      if(slot.down||(slot.bot&&slot.lock)||!slot.view.kite.visible)continue;
       const p=project(camera,slot.view.kite.position);
-      p.y-=h*.1/Math.max(.7,(camera.position.z-slot.view.kite.position.z)/11);
-      if(!visible(p)||p.x<50||p.x>w-50||p.y<80||p.y>h-95)continue;
-      if(Math.abs(p.x-w*.5)<h*.16+32&&Math.abs(p.y-h*.46)<h*.18)continue;
+      p.y-=16+h*slot.scale*.16/Math.max(.7,(camera.position.z-slot.view.kite.position.z)/11);
+      if(!visible(p)||p.x<50||p.x>w-50||p.y<80||p.y>h-95||(p.x<260&&p.y<110))continue;
+      if(slot.bot&&Math.abs(p.x-w*.5)<h*.16+32&&Math.abs(p.y-h*.46)<h*.18)continue;
       if(labels.some(q=>Math.abs(p.x-q.x)<145&&Math.abs(p.y-q.y)<26))continue;
-      labels.push(p);badge(ctx,p.x,p.y,slot.name,'#fff6db');
+      labels.push(p);
+      const label=slot.local?'You':slot.name;
+      badge(ctx,p.x,p.y,slot.bot?label+'  ·  BOT':'●  '+label,slot.bot?'#c4bccf':'#71ffa4');
     }
     for(const lock of game.locks){
       const p=lock.screen;
       sparks(ctx,p,lock.elapsed*STEP);
       if(preview)continue;
       const winner=leader(lock);
-      const edge=winner.id?winner.name+' leads':'You lead';
+      const edge=!winner.local?winner.name+' leads':'You lead';
       if(lock===player.lock){
         badge(ctx,w*.5,lockY,'PENCH LOCK   •   '+edge,'#ffdb54',lock.elapsed/lock.duration);
       }else if(visible(p)&&p.y>64&&!(player.lock&&Math.abs(p.x-w*.5)<180&&Math.abs(p.y-39-lockY)<28)){
@@ -213,7 +215,7 @@ export function effects(camera){
     for(const fx of bursts){
       const age=(game.tick-fx.tick)*STEP;
       debris(ctx,camera,fx,age);
-      if(preview||!fx.win.id||!fx.lose.id||age>1.05)continue;
+      if(preview||fx.win.local||fx.lose.local||age>1.05)continue;
       const p=project(camera,fx.point);
       if(!visible(p))continue;
       ctx.save();ctx.translate(p.x,p.y-18-age*45);ctx.rotate(-.09);

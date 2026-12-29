@@ -15,7 +15,7 @@
   <symbol id="play" viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 13L8 21Q5 23 5 20Z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 3h12v4q0 8-6 8T6 7zM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v5m-5 1h10"/></symbol>
   <symbol id="kite" viewBox="0 0 24 24"><path d="M3 9 13 2l9 7-9 10ZM13 2v17M3 9h19m-9 10q-1 4-5 3l-3-1"/></symbol>
-  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
 </svg>
 
 <main id="lobby" class="screen">
@@ -38,10 +38,13 @@
     <div class="actions">
       <button id="quick" class="primary" type="submit" disabled><svg aria-hidden="true"><use href="#play"/></svg>PLAY NOW <small>(Quick Arena)</small></button>
       <div class="rooms">
-        <button type="button" disabled aria-label="Create Room (Coming Next)"><svg><use href="#lock"/></svg>Create Room</button>
-        <button type="button" disabled aria-label="Join Room (Coming Next)"><svg><use href="#lock"/></svg>Join Room</button>
+        <button type="button" id="create" disabled><svg aria-hidden="true"><use href="#plus"/></svg>Create Room</button>
+        <div class="join">
+          <input id="code" maxlength="4" placeholder="CODE" aria-label="Four-letter room code" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
+          <button type="button" id="join" disabled>Join Room</button>
+        </div>
       </div>
-      <div class="soon">Coming Next</div>
+      <div id="connecting" role="status" hidden></div>
     </div>
     <div class="guide">
       <p class="desktop"><kbd>WASD</kbd> Steer <i></i> <kbd>Space</kbd> Pull <i></i> <kbd>Shift</kbd> Slack</p>
@@ -56,6 +59,13 @@
     <div><span>Score</span><strong id="score">0</strong></div>
     <div><span>Cuts</span><strong id="cuts">0</strong></div>
     <div class="streak"><span>Streak</span><strong id="combo">×0</strong></div>
+  </div>
+  <div id="room" class="glass live" hidden>
+    <span id="room-name"></span>
+    <button type="button" id="invite" title="Copy Invite Link" aria-label="Copy Invite Link">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg>
+      <span>Copy Invite Link</span>
+    </button>
   </div>
   <div class="clock live">
     <div class="glass" id="round"><strong id="time">1:30</strong><div class="wind"><svg viewBox="0 0 24 24" aria-label="Wind blowing right"><path d="M2 12h19m-7-7 7 7-7 7M2 7h7M2 17h7"/></svg><b id="wind">12</b><small>km/h</small></div></div>
@@ -112,6 +122,7 @@
     </div>
   </div>
 </section>
+<div id="notice" role="status" class="glass" hidden></div>
 <p id="error" hidden role="alert"></p>
 <script type="module" src="./game/audio.js"></script>
 <script type="module" src="./game/start.js"></script>

@@ -7,16 +7,16 @@ export function audioTracker(){
   return (game,sound)=>{
     if(lastTick===game.tick)return;
     lastTick=game.tick;
-    const {slots,round}=game,player=slots[0],p=player.kite.state;
+    const {slots,round}=game,player=game.player??slots[0],p=player.kite.state;
     let mask=0,cut=0;
     for(const slot of slots){
       if(!slot.down)continue;
       const bit=1<<slot.id;
       mask|=bit;
-      if(down&bit)continue;
+      if(down&bit||slot.handoff)continue;
       const q=slot.kite.state;
       const distance=Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z);
-      cut=Math.max(cut,slot.id ? .22/(1+distance*.09) : .74);
+      cut=Math.max(cut,slot!==player ? .22/(1+distance*.09) : .74);
     }
     if(sound){
       const lock=round.seconds?player.lock:null;

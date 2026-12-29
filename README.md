@@ -1,10 +1,21 @@
 # Patang Clash 3D
 
-A single-player rooftop kite fight against seven AI rivals. Serve `dist/` over HTTP using any static web server. No build step or server runtime is required. Run the tests with `node --test tests/*.test.mjs` on Node 24.
+An eight-kite rooftop battle with optional Supabase Realtime multiplayer and bots in every vacant seat. Serve `dist/` over HTTP using any static web server. No build step or server runtime is required. Run the tests with `node --test tests/*.test.mjs` on Node 24.
 
 ## Quick Arena
 
-Choose one of four kites and enter an optional nickname. A blank name defaults to Player. The bots in the preview run independently of your match. Play Now starts a full 90-second round. Create Room and Join Room are disabled.
+Choose one of four kites and enter an optional nickname. A blank name defaults to Player. The bots in the preview run independently of your match. Play Now searches five public arenas for up to two seconds. Joining an existing arena puts you in its current 90-second round. If every room is full, the network fails or configuration is missing, you can play offline with seven bots.
+
+## Multiplayer setup
+
+1. In `dist/game/network.js`, replace `YOUR_SUPABASE_URL` and `YOUR_SUPABASE_ANON_KEY` at the top with the project URL and browser-safe anon or publishable key. Never put a service-role or secret key in the browser.
+2. Use a Supabase project that allows public Realtime channels. Deploy the static `dist/` directory. The browser loads Supabase JS v2 from jsDelivr when a configured game connects. No tables, login or game server are needed.
+3. Choose **Create Room** and copy the invite link. Open it on a second device or type the four letters beside **Join Room**. A green dot identifies human pilots. Check that the room shows two people and that the other kite responds to steering.
+4. Close the host tab to check host migration. Disconnect the remaining device to continue the round offline. **Change Kite** leaves the room at the end of a round. **Play Again** requests a shared restart.
+
+The earliest Presence member hosts the simulation, with equal join times ordered by ID. A new pilot takes a bot's next launch. If no bot is already down, an unlocked bot briefly retires without awarding points. A live Pench is never interrupted for a join. A departing pilot's kite returns to AI control.
+
+Rooms use public Broadcast and Presence channels. Anyone who knows a four-letter code can join an open seat. Clients trust each other and the elected browser host. Use this setup for casual play.
 
 ## Controls
 
@@ -35,6 +46,8 @@ The playable sky spans 64.8 m horizontally and 26.1 m vertically. Follow the cya
 ## Source guide
 
 - `game/flight.js` owns flight state, bounded motion and the 60 Hz fixed step. Each Kite accepts setSteer(dx, dy), setPull(active) and setSlack(active). Positive axes are right and up. The input vector is limited to unit length. Call step() once per tick and sample(alpha) for interpolated display state.
+- `game/network.js` loads the CDN client, probes rooms, manages Presence and cleans up subscriptions. `game/session.js` coordinates ownership, migration, events, replay and offline continuation.
+- `game/sync.js` packs 12 Hz snapshots and interpolates them on display frames. Guests send changed inputs at up to 15 Hz. The host's RemoteNetworkController applies those inputs through the three Kite setters.
 - `game/ui.js` handles the start screen, HUD and leaderboard. `game/match.js` counts cuts, orders standings and stops a scored match at zero.
 - `game/round.js` manages the timer, thermal layout, boost duration and dusk phase. Timers count 60 Hz steps independently of hit-stop.
 - `game/bots.js` sends the same steering, pull and slack commands as the player. `game/combat.js` checks six spans per string in 3D within 0.78 m, tracks locks and scores, and handles cut flight and respawns.

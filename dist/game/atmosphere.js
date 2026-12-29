@@ -72,7 +72,7 @@ export function atmosphere(camera,ctx){
   const screen=camera.position.clone();
   let windTravel=0,last=0;
   return (game,preview)=>{
-    const {round,tick,slots}=game,player=slots[0].kite.state;
+    const {round,tick}=game,player=game.player.kite.state;
     const t=tick*STEP,w=innerWidth,h=innerHeight,f=h*.5*camera.projectionMatrix.elements[5];
     function project(x,y,z){
       screen.set(x,y,z).project(camera);
@@ -103,7 +103,7 @@ export function atmosphere(camera,ctx){
       const r=RADIUS*f/(camera.position.z-ring.z);
       if(r>h*.32)continue;
       // Let the kite stay readable during the pass through a ring.
-      if(slots[0].inside&(1<<i))ctx.globalAlpha=.33;
+      if(game.player.inside&(1<<i))ctx.globalAlpha=.33;
       thermal(ctx,screen.x,screen.y,r,t);ctx.globalAlpha=1;
     }
     windTravel+=Math.max(0,t-last)*player.wind*.021;last=t;
@@ -119,6 +119,6 @@ export function atmosphere(camera,ctx){
       ctx.quadraticCurveTo(x+14,y-1,x+19+42*s.z+21*round.dusk,y-4);ctx.stroke();
     }
     ctx.globalAlpha=1;
-    if(!slots[0].down)wisps(ctx,player,t,w,h);
+    if(!game.player.down)wisps(ctx,player,t,w,h);
   };
 }
