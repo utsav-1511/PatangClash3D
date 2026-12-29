@@ -1,5 +1,6 @@
-import {ANCHOR,Kite,STEP,clamp} from './flight.js';
+import {ANCHOR,Kite,STEP,clamp,depthAt} from './flight.js';
 import {pose,tetherNodes} from './patang.js';
+import {roundState,updateThermals} from './round.js';
 import {bots,pilot} from './bots.js';
 
 const LOCK=Math.round(1.2/STEP),STOP=Math.round(.35/STEP),RESPAWN=Math.round(3/STEP);
@@ -53,10 +54,10 @@ function launch(slot,t){
   const [x,y]=slot.home,k=slot.kite;
   // Keep the original controller object bound, including held inputs.
   const fresh=new Kite();
-  Object.assign(k.state,fresh.state,{x,y,z:-.64*(y-24)-.009*x*x,t});
+  Object.assign(k.state,fresh.state,{x,y,z:depthAt(x,y),t});
   Object.assign(k.last,k.state);
   k.burst=0;k.whipping=false;
-  slot.down=0;slot.target=null;slot.fall=null;
+  slot.down=0;slot.boost=0;slot.inside=0;slot.target=null;slot.fall=null;
 }
 function string(slot){
   const s=slot.kite.state;
@@ -67,20 +68,20 @@ function string(slot){
 
 export function arena(T,onCut=()=>{}){
   const slots=[{name:'You',home:[0,24],reel:ANCHOR},...bots].map((spec,id)=>{
-    const scale=id ? .5 : 1;
+    const scale=id ? .58 : 1;
     const slot={...spec,id,scale,kite:new Kite(),anchor:new T.Vector3(...spec.reel),
       body:new T.Object3D(),stop:0,lock:null,grace:90,score:0,combo:0,huntAt:1.6+id*.45};
     slot.body.scale.setScalar(scale);
     launch(slot,0);string(slot);
     return slot;
   });
-  const locks=[];
+  const locks=[],round=roundState(T);
   let frame=0,slow=0,time=0;
   function cut(lock){
     const win=leader(lock),lose=win===lock.a?lock.b:lock.a;
     const point=contact(lock);
     win.lock=lose.lock=null;
-    const points=100*++win.combo;
+    const points=100*++win.combo*(round.final?2:1);
     win.score+=points;lose.combo=0;
     win.grace=win.id?170:65;
     lose.down=RESPAWN;
@@ -91,6 +92,14 @@ export function arena(T,onCut=()=>{}){
   }
   function step(){
     frame++;
+    if(round.next(slots)){
+      locks.length=0;slow=0;
+      for(const slot of slots){
+        slot.lock=null;slot.grace=90;slot.score=slot.combo=slot.stop=0;
+        slot.huntAt=time+1.6+slot.id*.45;
+        launch(slot,time);string(slot);
+      }
+    }
     const scale=slow>0 ? .18 : 1;
     if(slow)slow--;
     time+=STEP*scale;
@@ -107,7 +116,7 @@ export function arena(T,onCut=()=>{}){
     }
     for(const slot of slots)if(slot.id&&!slot.down)pilot(slot,slots,time);
     for(const slot of slots)if(!slot.down){
-      slot.kite.step(slot.rate);
+      slot.kite.step(slot.rate,updateThermals(slot,round.rings),round.dusk);
       string(slot);
     }
     for(let i=locks.length-1;i>=0;i--){
@@ -133,7 +142,7 @@ export function arena(T,onCut=()=>{}){
       }
     }
   }
-  return {slots,locks,step,get tick(){return frame}};
+  return {slots,locks,round,step,get tick(){return frame}};
 }
 
 export function sampleSlot(slot,alpha){

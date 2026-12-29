@@ -39,6 +39,7 @@ export function batch(T){
       positions.push(...pt);normals.push(normal.x,normal.y,normal.z);colors.push(color.r,color.g,color.b);
     }
     indices.push(off,off+1,off+2);
+    return off;
   }
   function mesh(material=new T.MeshLambertMaterial({vertexColors:true})){
     const g=new T.BufferGeometry();

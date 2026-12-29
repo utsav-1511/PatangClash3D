@@ -1,3 +1,4 @@
+import {landmarks} from './landmarks.js';
 import {batch} from './builders.js';
 import {randomStream} from './sky.js';
 import {bots} from './bots.js';
@@ -6,7 +7,8 @@ export function city(T){
   const random=randomStream(381), pick=a=>a[Math.floor(a.length*random())];
   const plaster=[0xd56b46,0xffb048,0xffe4bf,0x83c6db,0x69b7cd,0xffce81,0xffefda,0xf28e69,0xf7b994];
   const cream=0xffe5bd,iron=0x43374b,wood=0x91462d;
-  const {box,cyl,rod,part,tri,mesh}=batch(T);
+  const parts=batch(T),{box,cyl,rod,part,tri,mesh}=parts;
+  const flagTips=[];
   const foliage=new T.DodecahedronGeometry(1);
   const stone=0xdc8358;
   function tree(x,y,z,s){
@@ -45,7 +47,7 @@ export function city(T){
       const A=point(t+.04/count),B=point(t+.92/count),C=point(t+.58/count);
       C[1]-=.38+random()*.17;C[0]+=.11;C[2]+=.09;
       const col=[0xf42e51,0xffbb00,0x10c8c7,0xfe6932,0xffefc6,0xe52f83][j%6];
-      tri(A,C,B,col);tri(B,C,A,col);
+      flagTips.push(tri(A,C,B,col)+1,tri(B,C,A,col)+1);
     }
   }
   function terrace(x,y,z,w,d,c,rail=.74){
@@ -82,6 +84,13 @@ export function city(T){
         for(let j=-w*.42;j<w*.43;j+=.47)box(x+j,floor-.72,front+.92,.05,.78,.05,iron);
       }
     }
+    // Wall AC, grille and the short drain below the balcony.
+    if(random()<.7){
+      const u=x+w*.31;
+      box(u,y-3.12,front+.36,1.3,.72,.6,0xffebc6);
+      rod([u-.24,y-3.12,front+.66],[u-.24,y-3.12,front+.72],.29,iron,.29,10);
+      for(let i=-1;i<=1;i++)box(u+.34,y-3.12+i*.13,front+.68,.37,.05,.04,iron);
+    }
     box(x+w*.43,y*.5,front+.14,.14,y,.14,0x986555);
     const room=random()<.74,X=x-w*.22,Z=z-d*.16;
     if(room){
@@ -95,7 +104,14 @@ export function city(T){
     else if(random()<.66)antenna(X,room?y+2.8:y,Z);
     if(random()<.47){
       for(const k of [-1,1])cyl(x+k*w*.41,y,z+d*.32,.038,2.55,wood);
-      garland([x-w*.41,y+2.47,z+d*.32],[x+w*.41,y+2.47,z+d*.32],.53,12);
+      const clothes=random()<.5;
+      garland([x-w*.41,y+2.47,z+d*.32],[x+w*.41,y+2.47,z+d*.32],.53,12,!clothes);
+      if(clothes)for(let i=-2;i<=2;i++){
+        const h=y+1.94+.53*(i/.41/6)**2;
+        const paint=pick([0xff3863,0x376485,0xffefcf,0xffbf22,0x08abab]);
+        box(x+i*w/6,h-.55,z+d*.32,.91,1.14,.04,paint);
+        box(x+i*w/6,h-.22,z+d*.32,1.36,.44,.045,paint);
+      }
     }
   }
   function dome(x,y,z,r){
@@ -126,18 +142,29 @@ export function city(T){
     cyl(x,y,z,3*s,2*s,stone);
     dome(x,y+s*2,z,s*3.55);
   }
-  box(0,-.3,-90,450,.5,250,0xd47e56);
-  for(let row=0;row<13;row++){
-    const z=-22-row*12;
-    for(let col=-Math.min(16,row+5);col<=Math.min(16,row+5);col++){
-      const x=col*11.7+(row%2)*5+random()*1.5;
-      const y=6+random()*(row<2?8:row>6?16:12);
-      const detail=row<4&&Math.abs(x)<45;
-      home(x,y,z+random()*2,8.2+random()*2.65,8.1+random()*2.55,pick(plaster),detail);
-      if(!detail&&random()<.35)cyl(x,y,z,1.3,2.5,iron);
-      if(detail&&random()<.58)tree(x+5.45,y-1,z+3,2.25);
+  box(0,-.3,-80,820,.5,820,0x795763);
+  for(let row=0;row<10;row++){
+    const z=-23-row*13;
+    // A central lane and a cross street every third block.
+    const span=7;
+    for(let col=-span;col<span;col++){
+      const x=(col+.5)*14+random()*1.3;
+      const floors=row===0?2+Math.floor(random()*3):
+        (random()<.52?2+Math.floor(random()*3):5+Math.floor(random()*4));
+      const y=floors*3.12;
+      const detail=row<3&&Math.abs(x)<47;
+      const depth=8.3+random()*1.8;
+      const w=9.4+random()*1.9;
+      const center=z+random()*1.2;
+      home(x,y,center,w,depth,pick(plaster),detail);
+      if(!detail&&random()<.56){
+        cyl(x+2,y,center,1.14,2.7,iron,1.14,8);
+        box(x-2,y+1,center,3.8,2.2,3.3,pick(plaster));
+      }
+      if(detail&&random()<.45)tree(x+5.35,y-2,z+3,2.15);
     }
   }
+  landmarks(parts,dome);
   palace(-32,23,-65,1.45);
   palace(54,20,-85,1.12);
   tower(21,23,-60,1.56);
@@ -189,5 +216,17 @@ export function city(T){
       rod([x,v-.19,w],[x+k*.065,v-.19,w],.27,0xffbe44);
     }
   }
-  return mesh();
+  const world=mesh();
+  const weights=new Uint8Array(world.geometry.attributes.position.count);
+  for(const i of flagTips)weights[i]=1;
+  world.geometry.setAttribute('flag',new T.BufferAttribute(weights,1));
+  const clock=world.userData.flutter={value:0};
+  world.material.onBeforeCompile=shader=>{
+    shader.uniforms.flutter=clock;
+    shader.vertexShader='attribute float flag; uniform float flutter;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>',`#include <begin_vertex>
+        float phase=position.x*1.7+position.z*.65-flutter*6.;
+        transformed+=flag*vec3(.13*sin(phase),.09*cos(phase*1.5),.22*sin(phase+.6));`);
+  };
+  return world;
 }

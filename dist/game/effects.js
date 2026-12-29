@@ -1,3 +1,4 @@
+import {atmosphere} from './atmosphere.js';
 import {clamp,STEP} from './flight.js';
 import {contact,leader} from './combat.js';
 
@@ -120,7 +121,27 @@ export function effects(camera){
   const ctx=canvas.getContext('2d');
   const banner=document.querySelector('#result'),score=document.querySelector('#score');
   const combo=document.querySelector('#combo'),respawn=document.querySelector('#respawn');
-  let bursts=[],shake=0;
+  const air=atmosphere(camera,ctx);
+  const timer=document.querySelector('#time'),bonus=document.querySelector('#double');
+  const boost=document.querySelector('#boost'),recap=document.querySelector('#recap');
+  let bursts=[],shake=0,roundNumber=1;
+  function readouts(round,player){
+    if(round.number!==roundNumber){
+      roundNumber=round.number;bursts=[];shake=0;
+      score.textContent='0';combo.hidden=banner.hidden=true;
+      recap.textContent='Round '+(roundNumber-1)+'  ·  '+round.previous.score+' pts  ·  Rank '+round.previous.rank+'/8';
+    }
+    recap.hidden=!round.previous||round.elapsed>180;
+    const sec=round.seconds;
+    const label=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+    if(timer.textContent!==label)timer.textContent=label;
+    bonus.hidden=!round.final;
+    boost.hidden=!player.boost||!!player.down;
+    if(!boost.hidden){
+      const msg='↑  +25% tension  ·  '+Math.ceil(player.boost*STEP)+'s';
+      if(boost.textContent!==msg)boost.textContent=msg;
+    }
+  }
   function cut(event,tick){
     const {win,lose,points,point}=event;
     bursts.push(burst(event,tick,camera));
@@ -150,12 +171,13 @@ export function effects(camera){
     shake=Math.max(0,shake-elapsed*3);
   }
   function draw(game){
-    const d=Math.min(devicePixelRatio,2),w=innerWidth,h=innerHeight;
+    const d=Math.min(devicePixelRatio,1.65,Math.sqrt(2900000/(innerWidth*innerHeight))),w=innerWidth,h=innerHeight;
     if(canvas.width!==Math.floor(w*d)||canvas.height!==Math.floor(h*d)){
       canvas.width=w*d;canvas.height=h*d;
     }
     ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
     const player=game.slots[0];
+    air(game);readouts(game.round,player);
     respawn.hidden=!player.down;
     if(player.down){
       const countdown='Back in '+Math.ceil(player.down*STEP)+'s';

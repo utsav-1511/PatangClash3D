@@ -47,7 +47,7 @@ function sail(T,paint){
     rod(point(0,y,.045),[0,-.26,.64],.007,cream);
     rod(point(0,y-.029,.036),point(0,y+.029,.036),.024,cream);
   }
-  const obj=mesh(new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,fog:false}));
+  const obj=mesh(new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,fog:false,toneMapped:false}));
   obj.castShadow=false;
   return obj;
 }
@@ -63,7 +63,7 @@ function streamer(T,paint){
   geo.setAttribute('position',pos);
   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   geo.setIndex(indices);
-  const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false});
+  const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false,toneMapped:false});
   const strip=new T.Mesh(geo,mat);
   strip.frustumCulled=false;
   const bows=[];
@@ -82,7 +82,7 @@ function streamer(T,paint){
       const x=a*(1.38-.128*s.vx)+(.25*Math.sin(phase)+.09*Math.sin(a*16-6*s.t))*Math.min(1,a*5);
       const y=-a*(2.02+s.vy*.065)+a*.22*Math.sin(phase+2);
       const z=.52*a+a*.28*Math.cos(phase*.8);
-      const w=(.046+.018*Math.sin(phase*2))*(1-.53*a);
+      const w=(.061+.021*Math.sin(phase*2))*(1-.53*a);
       pos.setXYZ(i*2,x-w,y-w*.62,z-.018);pos.setXYZ(i*2+1,x+w,y+w*.62,z+.018);
       if(i%13===10){
         const bow=bows[(i-10)/13];
@@ -118,7 +118,7 @@ export function makePatang(T,paint,scale=1){
 }
 export function tetherNodes(start,end,tension,time){
   const length=start.distanceTo(end);
-  const bend=(1-tension)*Math.min(1.32,length*.105);
+  const bend=Math.max(0,1-tension)*Math.min(2.2,length*.105);
   const nodes=[];
   for(let i=0;i<=6;i++){
     const a=i/6, k=a*(1-a)*4;

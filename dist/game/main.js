@@ -17,7 +17,7 @@ function follow(camera,s){
 }
 export function run(T){
   const canvas=document.querySelector('#arena'),clock=new Clock();
-  const camera=new T.PerspectiveCamera(54,1,.1,310);
+  const camera=new T.PerspectiveCamera(54,1,.1,620);
   const fx=effects(camera),fleet=new T.Group();
   const game=arena(T,event=>fx.cut(event,game.tick));
   const player=game.slots[0],kite=player.kite;
@@ -46,7 +46,7 @@ export function run(T){
       slot.view.update(state);
       if(!slot.down)slot.line=tetherNodes(slot.anchor,slot.view.bridle,state.tension,state.t);
     }
-    draw();fx.draw(game);
+    draw(game.tick*STEP,game.round.dusk,elapsed);fx.draw(game);
     if(mode!==kite.mode){
       mode=kite.mode;
       for(const key of ['pull','slack'])document.getElementById(key).setAttribute('aria-pressed',mode===key);

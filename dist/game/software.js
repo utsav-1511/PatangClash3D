@@ -87,9 +87,14 @@ export function software(T,canvas,city,kite,light,hemi,fog){
   raster({w:SIZE,h:SIZE,depth:shadows},uv,world.idx,null,null,null,null,true);
   let buf,sky,background,output,dirty=true;
   return {
+    setSky(image){
+      ctx.drawImage(image,0,0);
+      sky=new Uint32Array(ctx.getImageData(0,0,image.width,image.height).data.buffer);
+      dirty=true;
+    },
     resize(image){
       const w=canvas.width=image.width,h=canvas.height=image.height;
-      ctx.drawImage(image,0,0);sky=new Uint32Array(ctx.getImageData(0,0,w,h).data.buffer);
+      this.setSky(image);
       output=ctx.createImageData(w,h);
       background=new Uint32Array(w*h);
       buf={w,h,pixels:new Uint32Array(output.data.buffer),depth:new Float32Array(w*h)};

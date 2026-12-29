@@ -16,14 +16,20 @@ Bring your string across another line to enter a 1.2-second Pench Lock. Watch th
 - Meera Drift and Ananya circle high, then dive across a rival line.
 - Raju Bait, Kabir and Zoya give slack before a late pull.
 
-All eight kites compete under the same rules. Each consecutive cut earns another 100 points over the previous award (100, 200, 300…). Losing resets your multiplier and relaunches your kite after three seconds. Your score stays with you until you reload.
+All eight kites compete under the same rules. Each consecutive cut earns another 100 points over the previous award (100, 200, 300…). Losing resets your multiplier and relaunches your kite after three seconds. Each round lasts 90 seconds. The next one starts automatically with a fresh score and a brief recap of your previous score and rank.
+
+## Wind and thermals
+
+The playable sky spans 64.8 m horizontally and 26.1 m vertically. Follow the cyan chevrons through any of four updrafts to gain height and increase positive line tension by 25% for four seconds. All eight kites can use them. The rings move every 20 seconds. From 0:25 on the clock, gusts intensify and cuts earn double points, including the streak multiplier.
 
 ## Source guide
 
 - `game/flight.js` owns flight state, bounded motion and the 60 Hz fixed step. Each Kite accepts setSteer(dx, dy), setPull(active) and setSlack(active). Positive axes are right and up. The input vector is limited to unit length. Call step() once per tick and sample(alpha) for interpolated display state.
+- `game/round.js` manages the timer, thermal layout, boost duration and dusk phase. Timers count 60 Hz steps independently of hit-stop.
 - `game/bots.js` sends the same steering, pull and slack commands as the player. `game/combat.js` checks six spans per string in 3D within 0.78 m, tracks locks and scores, and handles cut flight and respawns.
 - `game/effects.js` draws strings, sparks, confetti and combat readouts. A player cut slows the scene for 0.35 seconds. Bot duels slow only the two participants so distant fights leave player controls responsive.
 - `game/input.js` maps browser events to those three methods. `game/main.js` coordinates the clock, camera and live readouts.
 - `game/builders.js`, `city.js`, `sky.js` and `patang.js` generate the environment, sail and rigging. The tether projects seven world-space points onto a transparent canvas so its six spans keep a consistent width.
-- `game/renderer.js` sets up Three.js, a static soft shadow map and atmospheric lighting. `game/software.js` rasterizes the same mesh buffers with approximate shading when WebGL 2 is disabled.
+- `game/landmarks.js` adds the clock tower, reservoir and instanced skyline. `game/atmosphere.js` projects the rings, lanterns, birds, streaks and boundary wisps. `game/patterns.js` shares four canvas prints across the fleet.
+- `game/renderer.js` uses ACES tone mapping, static soft shadows, instanced clouds and a GLSL sky. It adapts scene resolution to frame rate while keeping the HUD and simulation independent. Without WebGL 2, `game/software.js` uses the main city mesh, original vertex-coloured kites and a painted sunset with a dusk variant. GPU-only details such as outer instances and moving flag tips are omitted.
 - `game/start.js` requests the Three.js r170 ES module from jsDelivr. The local copy supports restricted networks. Three.js and Barlow license files are in `vendor/`.
