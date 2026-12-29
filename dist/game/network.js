@@ -1,5 +1,5 @@
-const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL = 'https://zheltahorfwtaqyfnfxb.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_57SfIHuDCb5TWveHhs64YA_KlumvrhH';
 
 const CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 const publicRooms=Array.from({length:5},(_,i)=>'patang-public-'+(i+1));
@@ -40,8 +40,9 @@ export function members(state){
 }
 
 // Subscribe as a spectator first. Only the selected channel gets a Presence row.
-// The one deadline includes the SDK, WebSocket handshake, sync and track.
-export function connect({mode,code,nickname,kiteDesign},clientFactory=loadClient,deadline=2000){
+// Quick play has a hard two-second budget. Explicit invitations allow more
+// time for a cold CDN load, WebSocket handshake and initial Presence sync.
+export function connect({mode,code,nickname,kiteDesign},clientFactory=loadClient,deadline=mode==='quick'?2000:12000){
   return new Promise(resolve=>{
     let client,selected,settled=false,closed=false;
     const channels=new Set();

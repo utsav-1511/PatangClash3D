@@ -8,10 +8,11 @@ Choose one of four kites and enter an optional nickname. A blank name defaults t
 
 ## Multiplayer setup
 
-1. In `dist/game/network.js`, replace `YOUR_SUPABASE_URL` and `YOUR_SUPABASE_ANON_KEY` at the top with the project URL and browser-safe anon or publishable key. Never put a service-role or secret key in the browser.
-2. Use a Supabase project that allows public Realtime channels. Deploy the static `dist/` directory. The browser loads Supabase JS v2 from jsDelivr when a configured game connects. No tables, login or game server are needed.
-3. Choose **Create Room** and copy the invite link. Open it on a second device or type the four letters beside **Join Room**. A green dot identifies human pilots. Check that the room shows two people and that the other kite responds to steering.
-4. Close the host tab to check host migration. Disconnect the remaining device to continue the round offline. **Change Kite** leaves the room at the end of a round. **Play Again** requests a shared restart.
+The game is configured for the Patang Clash 3D project in Mumbai. To use your own Supabase instance, change `SUPABASE_URL` and `SUPABASE_ANON_KEY` at the top of `dist/game/network.js`. Use a publishable browser key. Never put a service-role or secret key in the browser.
+
+1. Use a Supabase project that allows public Realtime channels. Deploy the static `dist/` directory. The browser loads Supabase JS v2 from jsDelivr when a configured game connects. No tables, login or game server are needed.
+2. Choose **Create Room** and copy the invite link. Creating or joining a room allows up to 12 seconds for the initial connection. Open it on a second device or type the four letters beside **Join Room**. A green dot identifies human pilots. Check that the room shows two people and that the other kite responds to steering.
+3. Close the host tab to check host migration. Disconnect the remaining device to continue the round offline. **Change Kite** leaves the room at the end of a round. **Play Again** requests a shared restart.
 
 The earliest Presence member hosts the simulation, with equal join times ordered by ID. A new pilot takes a bot's next launch. If no bot is already down, an unlocked bot briefly retires without awarding points. A live Pench is never interrupted for a join. A departing pilot's kite returns to AI control.
 
