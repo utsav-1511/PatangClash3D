@@ -2,11 +2,15 @@
 
 A single-player rooftop kite fight against seven AI rivals. Serve `dist/` over HTTP using any static web server. No build step or server runtime is required. Run the tests with `node --test tests/*.test.mjs` on Node 24.
 
+## Quick Arena
+
+Choose one of four kites and enter an optional nickname. A blank name defaults to Player. The bots in the preview run independently of your match. Play Now starts a full 90-second round. Create Room and Join Room are disabled.
+
 ## Controls
 
-- Steer with WASD, the arrow keys, the mouse, or a touch drag. Mouse input eases back to hover when movement stops.
-- Hold Space, the left mouse button, or Kheench to tighten the line. Pull has precedence if both actions are held.
-- Hold Shift, the right mouse button, or Dheel to pay out line. Steer during the initial burst for the quickest turn.
+- Steer with WASD, the arrow keys, the mouse, the touch thumbstick or a touch drag. Mouse input eases back to hover when movement stops.
+- Hold Space, the left mouse button, or the Pull button (Kheench) to tighten the line. Pull has precedence if both actions are held.
+- Hold Shift, the right mouse button, or the Slack button (Dheel) to pay out line. Steer during the initial burst for the quickest turn.
 
 ## Sound
 
@@ -22,7 +26,7 @@ Bring your string across another line to enter a 1.2-second Pench Lock. Watch th
 - Meera Drift and Ananya circle high, then dive across a rival line.
 - Raju Bait, Kabir and Zoya give slack before a late pull.
 
-All eight kites compete under the same rules. Each consecutive cut earns another 100 points over the previous award (100, 200, 300…). Losing resets your multiplier and relaunches your kite after three seconds. Each round lasts 90 seconds. The next one starts automatically with a fresh score and a brief recap of your previous score and rank.
+All eight kites compete under the same rules. Each consecutive cut earns another 100 points over the previous award (100, 200, 300…). Losing resets your multiplier and relaunches your kite after three seconds. Each round lasts 90 seconds. The final leaderboard ranks all eight pilots by score, then cuts, then slot order for exact ties. Play Again resets the match with the same nickname and kite. Change Kite returns to the live preview.
 
 ## Wind and thermals
 
@@ -31,6 +35,7 @@ The playable sky spans 64.8 m horizontally and 26.1 m vertically. Follow the cya
 ## Source guide
 
 - `game/flight.js` owns flight state, bounded motion and the 60 Hz fixed step. Each Kite accepts setSteer(dx, dy), setPull(active) and setSlack(active). Positive axes are right and up. The input vector is limited to unit length. Call step() once per tick and sample(alpha) for interpolated display state.
+- `game/ui.js` handles the start screen, HUD and leaderboard. `game/match.js` counts cuts, orders standings and stops a scored match at zero.
 - `game/round.js` manages the timer, thermal layout, boost duration and dusk phase. Timers count 60 Hz steps independently of hit-stop.
 - `game/bots.js` sends the same steering, pull and slack commands as the player. `game/combat.js` checks six spans per string in 3D within 0.78 m, tracks locks and scores, and handles cut flight and respawns.
 - `game/effects.js` draws strings, sparks, confetti and combat readouts. A player cut slows the scene for 0.35 seconds. Bot duels slow only the two participants so distant fights leave player controls responsive.

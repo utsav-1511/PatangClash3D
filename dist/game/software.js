@@ -79,7 +79,9 @@ export function software(T,canvas,city,kite,light,hemi,fog){
   const ctx=canvas.getContext('2d',{alpha:false}),cache=new T.Matrix4(),m=new T.Matrix4();
   const world=bake(city,light,hemi,fog,T);
   const moving=[];
-  kite.traverse(o=>{if(o.isMesh)moving.push({o,...bake(o,light,hemi,fog,T)})});
+  for(const sail of kite.children){
+    sail.traverse(o=>{if(o.isMesh)moving.push({sail,o,...bake(o,light,hemi,fog,T)})});
+  }
   const cam=light.shadow.camera;
   cam.position.copy(light.position);cam.lookAt(light.target.position);cam.updateMatrixWorld();
   const uv=new Float32Array(world.p.length),shadows=new Float32Array(SIZE*SIZE);
@@ -111,7 +113,8 @@ export function software(T,canvas,city,kite,light,hemi,fog){
         background.set(pixels);
       }else pixels.set(background);
       depth.fill(0);
-      for(const {o,p,xy,idx,direct} of moving){
+      for(const {sail,o,p,xy,idx,direct} of moving){
+        if(!sail.visible)continue;
         project(xy,p,m.multiplyMatrices(cache,o.matrixWorld),w,h,false);
         raster(buf,xy,idx,direct,null,null,null,true);
       }

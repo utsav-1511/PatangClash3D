@@ -71,7 +71,7 @@ export function atmosphere(camera,ctx){
   const streaks=Array.from({length:58},()=>({x:rand(),y:rand(),z:rand(),speed:.7+rand()}));
   const screen=camera.position.clone();
   let windTravel=0,last=0;
-  return game=>{
+  return (game,preview)=>{
     const {round,tick,slots}=game,player=slots[0].kite.state;
     const t=tick*STEP,w=innerWidth,h=innerHeight,f=h*.5*camera.projectionMatrix.elements[5];
     function project(x,y,z){
@@ -98,7 +98,7 @@ export function atmosphere(camera,ctx){
       ctx.beginPath();ctx.moveTo(u-a,v+b);ctx.quadraticCurveTo(u-a*.46,v-a*.48,u,v+a*.18);
       ctx.quadraticCurveTo(u+a*.45,v-a*.48,u+a,v+b);ctx.stroke();
     }
-    for(const [i,ring] of round.rings.entries()){
+    if(!preview)for(const [i,ring] of round.rings.entries()){
       if(!project(ring.x,ring.y,ring.z))continue;
       const r=RADIUS*f/(camera.position.z-ring.z);
       if(r>h*.32)continue;
@@ -106,7 +106,7 @@ export function atmosphere(camera,ctx){
       if(slots[0].inside&(1<<i))ctx.globalAlpha=.33;
       thermal(ctx,screen.x,screen.y,r,t);ctx.globalAlpha=1;
     }
-    windTravel+=(t-last)*player.wind*.021;last=t;
+    windTravel+=Math.max(0,t-last)*player.wind*.021;last=t;
     ctx.strokeStyle='#fff7d7';
     for(let i=0;i<19+Math.floor(39*round.dusk);i++){
       const s=streaks[i];

@@ -26,7 +26,7 @@ export function makeRenderer(T,canvas,world,patang,camera){
     renderer.shadowMap.needsUpdate=true;
     canvas.addEventListener('webglcontextrestored',()=>renderer.shadowMap.needsUpdate=true);
     const print=prints(T);
-    patang.children.forEach((sail,i)=>sail.add(print(i)));
+    patang.children.forEach((sail,i)=>sail.add(print(sail.userData.print??i)));
     scene.add(outskirts(T));
     sky=skyDome(T,scene,camera);
   }else backup=software(T,canvas,world,patang,sun,hemi,scene.fog);
@@ -58,11 +58,11 @@ export function makeRenderer(T,canvas,world,patang,camera){
     if(next!==quality){quality=next;resize()}
     frames=elapsed=0;
   }
-  window.addEventListener('resize',resize);resize();
+  resize();
   const fog=new T.Color(0xffb27a),red=new T.Color(0xff5c32);
   const warm=new T.Color(0xffd094),fire=new T.Color(0xff8043);
   const ambient=new T.Color(0xfff2ff),purple=new T.Color(0xe8a1fa);
-  return (time,dusk,dt)=>{
+  function draw(time,dusk,dt){
     adapt(dt);
     if(!renderer){
       // Only repaint the fallback backdrop during the brief palette change.
@@ -79,5 +79,6 @@ export function makeRenderer(T,canvas,world,patang,camera){
     hemi.color.copy(ambient).lerp(purple,dusk);
     sky(time,dusk);
     renderer.render(scene,camera);
-  };
+  }
+  return {draw,resize};
 }

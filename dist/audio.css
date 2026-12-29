@@ -1,19 +1,4 @@
-#sound{
-  position:absolute;right:var(--gap);top:0;
-  width:46px;height:46px;border-radius:50%;color:#fff3cc;
-}
-#sound:hover{color:#ffdb63}
-#sound:focus-visible{outline:3px solid #ffdb63;outline-offset:2px}
-#sound:disabled{opacity:.6;cursor:default}
+#sound{color:#fff3cc}
+#sound:disabled{opacity:.6}
 #sound[aria-pressed=false] .silent,#sound[aria-pressed=true] .waves{display:none}
 #sound[aria-pressed=true] .silent{stroke:#ff9e90}
-header .readings{margin-right:55px}
-@media(max-width:600px),(max-height:500px){
-  #sound{width:36px;height:36px}
-  #sound svg{width:19px;height:19px}
-  header .readings{margin-right:42px}
-}
-@media(max-width:350px){
-  #sound{width:32px;height:32px}
-  header .readings{margin-right:35px}
-}

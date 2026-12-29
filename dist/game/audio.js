@@ -19,9 +19,9 @@ export function audioTracker(){
       cut=Math.max(cut,slot.id ? .22/(1+distance*.09) : .74);
     }
     if(sound){
-      const lock=player.lock;
+      const lock=round.seconds?player.lock:null;
       const speed=player.down?0:Math.hypot(p.vx,p.vy,p.vz);
-      sound.continuous(speed,p.wind,round.dusk,!player.down&&player.kite.mode==='slack',
+      sound.continuous(speed,p.wind,round.dusk,!!round.seconds&&!player.down&&player.kite.mode==='slack',
         lock?(lock.elapsed+1)/lock.duration:0);
       if(previousRound!==undefined){
         // Zero can be skipped when one display frame spans several ticks.
@@ -79,10 +79,12 @@ function bindAudio(button){
     sound.mute(muted||document.hidden);
     if(!document.hidden)unlock();
   });
-  return game=>{
+  return (game,preview=false)=>{
     if(failed)return;
     try{
-      track(game,!muted&&!document.hidden&&ctx?.state==='running'?sound:null);
+      const live=!muted&&!document.hidden&&ctx?.state==='running'?sound:null;
+      if(preview)live?.continuous(0,game.slots[0].kite.state.wind,0,false,0);
+      else track(game,live);
     }catch{unavailable()}
   };
 }
